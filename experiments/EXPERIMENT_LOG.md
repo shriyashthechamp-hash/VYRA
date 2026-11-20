@@ -9,8 +9,9 @@ This log tracks every systematic experiment conducted in the VYRA project. Every
 | Experiment ID | Date | Goal / Research Question | Model & Features | Data & Split | Key Metric (UAR / Macro F1) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **EXP-00** | 2026-11-20 | Data validation & acoustic sanity check | Audio pipeline inspection & feature visualization | RAVDESS (1,440 files) | 1,440 valid (100% integrity) | Completed |
-| **EXP-01** | 2026-11-20 | Classical acoustic baseline with strict speaker independence | 77 Acoustic Features (F0, Energy, Spectral, MFCCs) + LogReg / SVM / RF | RAVDESS 8-class (5-fold Speaker-Grouped CV) | **SVM UAR: 0.4698 ± 0.0392** (Macro F1: 0.4621) | Completed |
-| **EXP-02** | 2026-11-20 | Content-Invariance & Matched-Text validation | SVC (RBF) trained on Statement 1, tested on Statement 2 & vice-versa | RAVDESS Matched Statements (S1: "Kids...", S2: "Dogs...") | **Cross-Statement UAR: 0.6016** (Acc: 0.6077) | Completed |
+| **EXP-01** | 2026-11-20 | Classical acoustic baseline with strict speaker independence | 77 Acoustic Features (F0, Energy, Spectral, MFCCs) + LogReg / SVM / RF | RAVDESS 8-class (5-fold Speaker-Grouped CV) | **SVM UAR: 0.4698 ± 0.0392** (Macro F1: 0.4621) | Audited & Validated |
+| **EXP-02** | 2026-11-20 | Preliminary cross-statement test | SVC (RBF) trained on S1, tested on S2 | S1 vs S2 (All 24 actors) | *60.77% Acc (Confounded by speaker overlap)* | Superseded by EXP-02-V2 |
+| **EXP-02-V2** | 2026-11-20 | Strict Speaker-Disjoint & Lexically-Disjoint Content Invariance | SVC (RBF) + RF on 77 Acoustic Features across 2×2 Factorial Matrix | RAVDESS Disjoint Actors (Group A: 1-12, Group B: 13-24) × (S1, S2) | **True Content Invariance: 41.11% Acc \| 0.3998 UAR** (93.07% Lexical Retention) | Completed & Validated |
 
 ---
 
@@ -29,43 +30,50 @@ This log tracks every systematic experiment conducted in the VYRA project. Every
 ---
 
 ### EXP-01: Classical ML Acoustic Baseline with Speaker-Independent 5-Fold Cross-Validation
-- **Date:** 2026-11-20
+- **Date:** 2026-11-20 (Audited & Verified 2026-11-20)
 - **Research Question:** What baseline performance can be achieved on 8 discrete affective states using handcrafted acoustic prosodic and spectral features under strict speaker-independent evaluation?
 - **Dataset:** RAVDESS (1,440 files, 8 classes: *angry, calm, disgust, fearful, happy, neutral, sad, surprised*).
 - **Feature Set:** 77 acoustic descriptors (pYIN F0 statistics, RMS energy dynamics, ZCR, spectral centroid/bandwidth/rolloff/flatness/flux, 13 MFCCs + deltas).
-- **Validation Strategy:** Strict 5-Fold GroupKFold partitioning by Actor ID (Fold 1: Actors 01-05; Fold 2: Actors 06-10; Fold 3: Actors 11-15; Fold 4: Actors 16-20; Fold 5: Actors 21-24). Standardized within-fold only to prevent data leakage.
+- **Audit Verification:**
+  - Fold 1: Actors 01-05 (3M/2F, 300 samples)
+  - Fold 2: Actors 06-10 (2M/3F, 300 samples)
+  - Fold 3: Actors 11-15 (3M/2F, 300 samples)
+  - Fold 4: Actors 16-20 (2M/3F, 300 samples)
+  - Fold 5: Actors 21-24 (2M/2F, 240 samples)
+  - Verified 0 speaker leaks across folds. Scaling strictly within-fold.
 - **Results:**
   - **Random Guess Baseline:** Accuracy = 12.5% (0.1250)
-  - **Logistic Regression (L2, balanced):**
-    - Accuracy: 0.4678 ± 0.0339
-    - Macro F1: 0.4467 ± 0.0211
-    - UAR: 0.4616 ± 0.0167
-  - **Support Vector Machine (RBF, C=2.0, balanced):**
-    - **Accuracy: 0.4812 ± 0.0408**
-    - **Macro F1: 0.4621 ± 0.0376**
-    - **UAR: 0.4698 ± 0.0392**
-  - **Random Forest (150 trees, max_depth=12, balanced):**
-    - Accuracy: 0.4765 ± 0.0372
-    - Macro F1: 0.4543 ± 0.0354
-    - UAR: 0.4694 ± 0.0305
-- **Conclusion:** Handcrafted acoustic features deliver nearly 4x random baseline (UAR ~0.47 vs 0.125) on unseen speakers without any lexical or linguistic input.
+  - **Logistic Regression (L2, balanced):** Accuracy: 0.4678 ± 0.0339 | Macro F1: 0.4467 | UAR: 0.4616
+  - **Random Forest (150 trees, max_depth=12, balanced):** Accuracy: 0.4765 ± 0.0372 | Macro F1: 0.4543 | UAR: 0.4694
+  - **Support Vector Machine (RBF, C=2.0, balanced):** **Accuracy: 0.4812 ± 0.0408 | Macro F1: 0.4621 | UAR: 0.4698**
+- **Demographic Disparity:** Female accuracy = 55.28% vs Male accuracy = 40.97%.
+- **Top Error Pair:** Sad misclassified as Calm (19.8%) and Calm misclassified as Sad (15.6%) due to low-arousal acoustic overlap.
 
 ---
 
-### EXP-02: Content-Invariance & Matched-Text Generalization Experiment
+### EXP-02 (Preliminary): Cross-Statement Generalization (Methodological Retraction)
 - **Date:** 2026-11-20
-- **Research Question:** Does the acoustic model learn true affective vocal delivery rather than overfitting to utterance-specific phonetic shortcuts?
-- **Dataset:** RAVDESS partition by statement code:
-  - Statement 1: "Kids are talking by the door" (720 files)
-  - Statement 2: "Dogs are sitting by the door" (720 files)
-- **Model:** Support Vector Classifier (RBF kernel, C=2.0) on 77 acoustic features.
-- **Experimental Conditions:**
-  1. *Within-Statement 1 (5-fold CV):* Accuracy = 0.4690 | UAR = 0.4603
-  2. *Within-Statement 2 (5-fold CV):* Accuracy = 0.4553 | UAR = 0.4463
-  3. *Cross-Statement (Train on S1 "Kids...", Test on S2 "Dogs..."):* **Accuracy = 0.6000 | UAR = 0.6042**
-  4. *Cross-Statement (Train on S2 "Dogs...", Test on S1 "Kids..."):* **Accuracy = 0.6153 | UAR = 0.5990**
-- **Analysis:**
-  - Average Within-Statement Accuracy: 0.4621
-  - Average Cross-Statement Accuracy: 0.6077
-  - **Lexical Retention Ratio:** 131.48% (Cross-statement performance does not degrade when tested on novel lexical content).
-- **Conclusion:** The acoustic features effectively isolate paralinguistic delivery from lexical tokens. The model generalises across distinct linguistic tokens without performance penalty, providing the first empirical evidence of **content invariance** in VYRA.
+- **Finding:** Trained on Statement 1, tested on Statement 2 across all 24 actors. Reported Accuracy = 60.77%, Lexical Retention = 131.48%.
+- **Audit Finding:** Confounded by speaker overlap (all 24 actors present in both train and test). The 131.48% retention ratio was an invalid comparison of a within-speaker cross-statement test against a cross-speaker cross-validation. Retracted and superseded by EXP-02-V2.
+
+---
+
+### EXP-02-V2: Strict Speaker-Disjoint & Lexically-Disjoint Content Invariance
+- **Date:** 2026-11-20
+- **Research Question:** How much classification performance is genuinely retained when both speaker identity AND spoken sentences are held out?
+- **Dataset Partitioning:**
+  - Speaker Group A: Actors 01-12 (6 Male, 6 Female, 720 samples)
+  - Speaker Group B: Actors 13-24 (6 Male, 6 Female, 720 samples)
+  - Group A ∩ Group B = $\emptyset$
+  - Statement 1: "Kids are talking by the door"
+  - Statement 2: "Dogs are sitting by the door"
+- **2×2 Factorial Matrix Results (SVM RBF):**
+  1. *Condition 1 (Within-Speaker, Within-Statement Ceiling):* Accuracy = **0.6111** | UAR = **0.6042**
+  2. *Condition 2 (Within-Speaker, Cross-Statement):* Accuracy = **0.6417** | UAR = **0.6458**
+  3. *Condition 3 (Cross-Speaker, Within-Statement Pure Speaker Shift):* Accuracy = **0.4417** | UAR = **0.4375**
+  4. *Condition 4 (Cross-Speaker, Cross-Statement True Content Invariance):* **Accuracy = 0.4111 ± 0.0257 | UAR = 0.3998 ± 0.0242**
+- **Key Scientific Conclusions:**
+  - Moving from C3 (Novel speakers, same words: 44.17%) to C4 (Novel speakers, novel words: 41.11%) yields only a **3.06 percentage point drop**.
+  - **True Lexical Transfer Retention = 93.07%**.
+  - Speaker shift accounts for over 85% of total performance degradation (~17 to 23 percentage point drop).
+  - Handcrafted acoustic features are fundamentally content-invariant, retaining 93.1% of performance on unseen text.
