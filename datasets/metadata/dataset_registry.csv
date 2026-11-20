@@ -1,0 +1,4 @@
+dataset_id,dataset_name,version,local_path,status,total_samples,audio_format,sample_rate_hz,speakers_count,speaker_ids_available,continuous_affect,discrete_emotions,transcripts_available,storage_size_bytes,notes
+ravdess,RAVDESS,1.0,datasets/raw/ravdess/Audio_Speech_Actors_01-24,VERIFIED_COMPLETE,1440,WAV_PCM_16BIT,48000,24,true,false,true,true,593494016,Pristine speech recordings of 24 professional actors across 8 emotions and 2 matched statements.
+crema_d,CREMA-D,1.0,datasets/raw/crema_d/,INCOMPLETE_LFS_POINTERS,7442,GIT_LFS_STUBS,16000,91,true,false,true,true,30408704,Audio files are Git-LFS text pointers; requires git-lfs pull and ~750MB storage.
+msp_podcast,MSP-Podcast (CLAPv2),0.0.0,datasets/raw/msp_podcast/hf_cache,AUXILIARY_SPECTROGRAM_IMAGES_ONLY,108007,PNG_SPECTROGRAM_IMAGES,null,null,false,true,true,false,5153960755,Cached Arrow format containing mel-spectrogram PNG images and continuous arousal/valence; no raw PCM audio.

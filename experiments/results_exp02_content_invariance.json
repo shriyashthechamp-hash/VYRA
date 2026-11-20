@@ -1,0 +1,31 @@
+{
+  "experiment_id": "EXP-02",
+  "description": "Cross-Statement Content Invariance on RAVDESS",
+  "model": "SVC(rbf, C=2.0)",
+  "within_statement_1": {
+    "mean_acc": 0.469,
+    "mean_f1": 0.4521,
+    "mean_uar": 0.4603
+  },
+  "within_statement_2": {
+    "mean_acc": 0.4553,
+    "mean_f1": 0.4392,
+    "mean_uar": 0.4463
+  },
+  "cross_statement_s1_to_s2": {
+    "accuracy": 0.6,
+    "macro_f1": 0.5967,
+    "uar": 0.6042
+  },
+  "cross_statement_s2_to_s1": {
+    "accuracy": 0.6153,
+    "macro_f1": 0.6011,
+    "uar": 0.599
+  },
+  "summary": {
+    "avg_within_statement_accuracy": 0.4621,
+    "avg_cross_statement_accuracy": 0.6077,
+    "lexical_retention_ratio": 1.3148,
+    "interpretation": "A retention ratio near 1.0 indicates strong content-invariance: the model learns affective acoustic delivery rather than memorizing statement-specific lexical phonetics."
+  }
+}
