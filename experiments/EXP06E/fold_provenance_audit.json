@@ -1,0 +1,79 @@
+{
+  "audit_objective": "Reconcile split definitions across EXP-06, EXP-06A, EXP-06B, EXP-06C, EXP-06D and EXP-06E",
+  "dataset": "RAVDESS Speech (Audio_Speech_Actors_01-24)",
+  "canonical_split_source": "datasets/metadata/ravdess_manifest.csv (column cv_fold) and experiments/EXP06/validation_protocol.json",
+  "discrepancy_diagnosis": "A textual transcription error occurred in the assistant prose message at the conclusion of EXP-06D, where fold test actors were misstated as [1..4], [13..18], [19..24]. In contrast, all underlying code, data CSVs, and markdown reports across EXP-06, EXP-06B, EXP-06C, and EXP-06D strictly and consistently utilized the canonical 5-fold split defined below.",
+  "canonical_folds": [
+    {
+      "outer_fold": 1,
+      "test_actors": [1, 2, 3, 4, 5],
+      "test_samples": 300,
+      "train_actors": [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+      "train_samples": 1140,
+      "inner_validation_actor_groups": [
+        [6, 7, 8, 9, 10],
+        [11, 12, 13, 14, 15],
+        [16, 17, 18, 19, 20],
+        [21, 22, 23, 24]
+      ],
+      "source_of_split_definition": "experiments/EXP06/validation_protocol.json :: outer_fold_1"
+    },
+    {
+      "outer_fold": 2,
+      "test_actors": [6, 7, 8, 9, 10],
+      "test_samples": 300,
+      "train_actors": [1, 2, 3, 4, 5, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+      "train_samples": 1140,
+      "inner_validation_actor_groups": [
+        [1, 2, 3, 4, 5],
+        [11, 12, 13, 14, 15],
+        [16, 17, 18, 19, 20],
+        [21, 22, 23, 24]
+      ],
+      "source_of_split_definition": "experiments/EXP06/validation_protocol.json :: outer_fold_2"
+    },
+    {
+      "outer_fold": 3,
+      "test_actors": [11, 12, 13, 14, 15],
+      "test_samples": 300,
+      "train_actors": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+      "train_samples": 1140,
+      "inner_validation_actor_groups": [
+        [1, 2, 3, 4, 5],
+        [6, 7, 8, 9, 10],
+        [16, 17, 18, 19, 20],
+        [21, 22, 23, 24]
+      ],
+      "source_of_split_definition": "experiments/EXP06/validation_protocol.json :: outer_fold_3"
+    },
+    {
+      "outer_fold": 4,
+      "test_actors": [16, 17, 18, 19, 20],
+      "test_samples": 300,
+      "train_actors": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 21, 22, 23, 24],
+      "train_samples": 1140,
+      "inner_validation_actor_groups": [
+        [1, 2, 3, 4, 5],
+        [6, 7, 8, 9, 10],
+        [11, 12, 13, 14, 15],
+        [21, 22, 23, 24]
+      ],
+      "source_of_split_definition": "experiments/EXP06/validation_protocol.json :: outer_fold_4"
+    },
+    {
+      "outer_fold": 5,
+      "test_actors": [21, 22, 23, 24],
+      "test_samples": 240,
+      "train_actors": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+      "train_samples": 1200,
+      "inner_validation_actor_groups": [
+        [1, 2, 3, 4, 5],
+        [6, 7, 8, 9, 10],
+        [11, 12, 13, 14, 15],
+        [16, 17, 18, 19, 20]
+      ],
+      "source_of_split_definition": "experiments/EXP06/validation_protocol.json :: outer_fold_5"
+    }
+  ],
+  "verification_status": "RECONCILED_AND_CONFIRMED"
+}

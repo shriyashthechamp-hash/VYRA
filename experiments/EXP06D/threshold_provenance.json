@@ -1,0 +1,40 @@
+{
+  "production_metadata_file": "models/ood_metadata.json",
+  "feature_dim": 1536,
+  "total_samples_used_in_estimation": 1440,
+  "actors_contributing_to_estimation": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "actors_used_for_evaluation": "None in isolation; all 24 evaluated against centroids computed with their own data",
+  "actor_leakage_present": true,
+  "leakage_mechanism": "StandardScaler and 8 class centroids were computed over all 1,440 embeddings simultaneously. The distance percentiles (p95=44.51 -> 45.0, p99=53.97 -> 54.0) included vectors from all 24 actors. No cross-validation partition was isolated during threshold selection.",
+  "critical_question_answer": {
+    "question": "Was the 92.92% in-domain acceptance rate calculated using a threshold estimated without access to the corresponding held-out actors?",
+    "verdict": "NO. The threshold was contaminated by global dataset access.",
+    "scientific_status": "DOWNGRADED TO EXPLORATORY",
+    "justification": "Although EXP-06C evaluate_ood_cv.py partitioned training actors to compute centroids per fold, the acceptance rate was assessed against the FIXED GLOBAL 45.0 threshold, which was originally estimated with knowledge of all 24 actors. True independent validation requires threshold estimation without any access to the outer test partition."
+  }
+}

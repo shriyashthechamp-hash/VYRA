@@ -1,0 +1,79 @@
+{
+  "audit_identifier": "VYRA-EXP-07B.1-FORENSIC-AUDIT",
+  "timestamp": "2026-11-30T13:25:00+05:30",
+  "git_commit": "867047da72bb112583ead35f60f80ee81450872e",
+  "git_branch": "feature/ralph-test",
+  "working_tree_status": "DIRTY (Untracked experimental artifacts and models from EXP-03 to EXP-07B present)",
+  "python_version": "3.12.14 (main, Aug 12 2026, 13:57:54) [Clang 21.0.0 (clang-2100.1.1.101)]",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "disk_free_space_at_start_gb": 4.5,
+  "files_inspected": [
+    "src/server/app.py",
+    "src/features/ood_detector.py",
+    "models/ood_metadata.json",
+    "models/layer5_classifier.joblib",
+    "models/layer5_scaler.joblib",
+    "datasets/raw/crema_d/AudioWAV",
+    "datasets/raw/crema_d/AudioWAV_lfs_stubs_backup",
+    "datasets/raw/crema_d/VideoDemographics.csv",
+    "datasets/raw/crema_d/SentenceFilenames.csv",
+    "datasets/raw/crema_d/processedResults/summaryTable.csv",
+    "datasets/raw/crema_d/processedResults/tabulatedVotes.csv",
+    "experiments/EXP06F/integration_config.json",
+    "experiments/EXP06F/EXP06F_INTEGRATION_REPORT.md",
+    "experiments/EXP06D/EXP06D_INDEPENDENT_OOD_AUDIT.md",
+    "experiments/EXP07/EXP07A/EXP07A_RECONNAISSANCE_REPORT.md",
+    "experiments/EXP07/EXP07B/acquisition_manifest.json",
+    "experiments/EXP07/EXP07B/file_integrity.csv",
+    "experiments/EXP07/EXP07B/audio_metadata.csv",
+    "experiments/EXP07/EXP07B/corruption_report.md",
+    "experiments/EXP07/EXP07B/crema_d_dataset_audit.md",
+    "experiments/EXP07/EXP07B/unified_dataset_schema.md",
+    "experiments/EXP07/EXP07B/MSP_ACCESS_PACKET/access_request_draft.md",
+    "experiments/EXP07/EXP07B/MSP_ACCESS_PACKET/storage_acquisition_plan.md",
+    "src/data/schemas/dataset_record.py",
+    "src/data/adapters/crema_d.py",
+    "src/data/adapters/msp_conversation.py",
+    "src/data/validation/dataset_integrity.py"
+  ],
+  "scripts_executed": [
+    "experiments/EXP07/EXP07B1/audit_crema_d.py"
+  ],
+  "tests_executed": [
+    {
+      "test_suite": "experiments/EXP07/EXP07B/tests/test_dataset_adapters.py",
+      "command": ".venv/bin/python -m unittest experiments/EXP07/EXP07B/tests/test_dataset_adapters.py",
+      "exit_code": 0,
+      "total_tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "duration_sec": 0.006
+    },
+    {
+      "test_suite": "tests/ (Repository Regression Test Suite)",
+      "command": ".venv/bin/python -m unittest discover tests",
+      "exit_code": 0,
+      "total_tests": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "duration_sec": 5.248
+    }
+  ],
+  "files_created": [
+    "experiments/EXP07/EXP07B1/audit_crema_d.py",
+    "experiments/EXP07/EXP07B1/finding_register.csv",
+    "experiments/EXP07/EXP07B1/msp_assumption_register.csv",
+    "experiments/EXP07/EXP07B1/cross_corpus_compatibility.csv",
+    "experiments/EXP07/EXP07B1/experiment_integrity_matrix.csv",
+    "experiments/EXP07/EXP07B1/target_support_matrix.csv",
+    "experiments/EXP07/EXP07B1/audit_manifest.json",
+    "experiments/EXP07/EXP07B1/VALIDATION_SUMMARY.md",
+    "experiments/EXP07/EXP07B1/EXP07B1_FORENSIC_AUDIT_REPORT.md"
+  ],
+  "files_modified": [],
+  "files_deleted": [],
+  "no_model_training_statement": "I explicitly certify that NO model training, fine-tuning, or embedding generation occurred during this audit.",
+  "no_dataset_acquisition_statement": "I explicitly certify that NO external dataset downloading or media retrieval occurred during this audit."
+}

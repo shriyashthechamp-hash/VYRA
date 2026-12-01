@@ -1,0 +1,578 @@
+#!/usr/bin/env python3
+"""
+VYRA Production Backend Server & Inference Engine.
+Serves REST API on port 8008 and hosts the static dashboard.
+
+Features:
+- Single-load frozen WavLM Base Plus (Layers 0..5 truncated forward pass).
+- Layer 5 Global Concatenation (1536-dim) + StandardScaler + Logistic Regression.
+- Rigorous Out-of-Distribution (OOD) Acoustic Manifold Guardrail.
+- Strict Duration Validation [0.50s, 10.00s] — no silent truncation.
+- High-precision latency profiling with time.perf_counter_ns().
+- Endpoints:
+  - GET /health
+  - GET /model-info
+  - POST /predict
+  - GET /history
+  - POST /history/clear
+  - GET /samples
+  - GET /samples/<filename>
+  - Static file hosting for web dashboard.
+"""
+
+import os
+import sys
+import io
+import time
+import json
+import urllib.parse
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from typing import Dict, Any, Optional, Tuple, List
+import numpy as np
+import soundfile as sf
+import librosa
+import joblib
+import torch
+from transformers import AutoModel, AutoFeatureExtractor
+
+# Project root
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+sys.path.insert(0, REPO_ROOT)
+
+from src.features.ood_detector import OODDetector
+
+WEB_DIR = os.path.join(REPO_ROOT, "web")
+MODELS_DIR = os.path.join(REPO_ROOT, "models")
+MODEL_PATH = os.path.join(MODELS_DIR, "wavlm_layer5_logreg.joblib")
+SCALER_PATH = os.path.join(MODELS_DIR, "wavlm_layer5_scaler.joblib")
+METADATA_PATH = os.path.join(MODELS_DIR, "layer5_metadata.json")
+OOD_METADATA_PATH = os.path.join(MODELS_DIR, "ood_metadata.json")
+BACKBONE_ID = "microsoft/wavlm-base-plus"
+TARGET_SR = 16000
+
+MIN_DURATION_SEC = 0.50
+MAX_DURATION_SEC = 10.00
+
+# Sample audio for instant test
+SAMPLE_AUDIO_DIR = os.path.join(REPO_ROOT, "datasets/raw/ravdess/Audio_Speech_Actors_01-24/Actor_01")
+
+
+class AudioValidationError(Exception):
+    """Base error for audio validation failures."""
+    error_type: str = "AUDIO_VALIDATION_ERROR"
+    def __init__(self, message: str, error_type: str = "AUDIO_VALIDATION_ERROR"):
+        super().__init__(message)
+        self.error_type = error_type
+
+
+class DurationLimitExceededError(AudioValidationError):
+    def __init__(self, message: str):
+        super().__init__(message, error_type="DURATION_LIMIT_EXCEEDED")
+
+
+class CorruptAudioError(AudioValidationError):
+    def __init__(self, message: str):
+        super().__init__(message, error_type="CORRUPT_AUDIO_FILE")
+
+
+class SilentAudioError(AudioValidationError):
+    def __init__(self, message: str):
+        super().__init__(message, error_type="SILENT_AUDIO_SIGNAL")
+
+
+class VYRAInferenceEngine:
+    """
+    Singleton Inference Engine.
+    Loads WavLM Base Plus backbone, StandardScaler, Logistic Regression, and OOD Detector.
+    """
+    def __init__(self, device: Optional[str] = None):
+        print("=" * 80)
+        print("INITIALIZING VYRA PRODUCTION INFERENCE ENGINE (RELIABILITY & OOD GUARDED)")
+        print("=" * 80)
+        
+        self.device = torch.device(device if device else ("mps" if torch.backends.mps.is_available() else "cpu"))
+        print(f"Target Compute Device: {self.device}")
+        
+        # 1. Load Model Metadata
+        with open(METADATA_PATH, "r") as f:
+            self.metadata = json.load(f)
+        self.classes = self.metadata["classes"]
+        print(f"Target Emotion Classes (8): {self.classes}")
+        
+        # 2. Load Fitted Classifier & Scaler
+        t0 = time.time()
+        self.clf = joblib.load(MODEL_PATH)
+        self.scaler = joblib.load(SCALER_PATH)
+        print(f"Loaded Layer 5 Logistic Regression & Scaler in {time.time()-t0:.3f}s")
+
+        # 3. Initialize OOD Detector
+        self.ood_detector = OODDetector(OOD_METADATA_PATH)
+        print("Loaded OOD Acoustic Manifold Guardrail (calibrated on RAVDESS training manifold).")
+        
+        # 4. Load & Truncate WavLM Backbone (Layers 0..5 only)
+        print(f"Loading {BACKBONE_ID} backbone...")
+        t0_bb = time.time()
+        self.feature_extractor = AutoFeatureExtractor.from_pretrained(BACKBONE_ID)
+        self.backbone = AutoModel.from_pretrained(BACKBONE_ID)
+        self.backbone.eval()
+        for p in self.backbone.parameters():
+            p.requires_grad = False
+            
+        # Truncate to layer 6 so only layers 0..5 are computed!
+        self.backbone.encoder.layers = self.backbone.encoder.layers[:6]
+        self.backbone.to(self.device)
+        self.load_duration_sec = round(time.time() - t0_bb, 3)
+        print(f"Backbone loaded & truncated (Layers 0..5) in {self.load_duration_sec}s.")
+        print("=" * 80)
+
+    def preprocess_audio_bytes(self, audio_bytes: bytes, filename: str = "upload.wav") -> Tuple[np.ndarray, Dict[str, Any], int]:
+        """
+        Safely decodes, validates, and normalizes raw audio bytes.
+        Measures exact decode and resample time using time.perf_counter_ns().
+        """
+        file_size_bytes = len(audio_bytes)
+        if file_size_bytes == 0:
+            raise CorruptAudioError("Uploaded audio file is empty (0 bytes).")
+            
+        t0_ns = time.perf_counter_ns()
+        try:
+            bio = io.BytesIO(audio_bytes)
+            data, orig_sr = sf.read(bio, dtype="float32", always_2d=True)
+        except Exception as e:
+            raise CorruptAudioError(
+                f"Failed to decode audio file '{filename}'. Ensure it is a valid, uncorrupted PCM WAV file. Details: {e}"
+            )
+            
+        orig_channels = data.shape[1]
+        orig_frames = data.shape[0]
+        orig_duration = orig_frames / orig_sr if orig_sr > 0 else 0.0
+        
+        # Strict duration enforcement: [0.50s, 10.00s]
+        if orig_duration < MIN_DURATION_SEC:
+            raise DurationLimitExceededError(
+                f"Audio duration ({orig_duration:.3f}s) is below the minimum supported limit ({MIN_DURATION_SEC:.2f}s). "
+                f"Utterances must contain sufficient phonetic and acoustic content for paralinguistic analysis."
+            )
+            
+        if orig_duration > MAX_DURATION_SEC:
+            raise DurationLimitExceededError(
+                f"Audio duration ({orig_duration:.3f}s) exceeds the maximum supported limit ({MAX_DURATION_SEC:.2f}s). "
+                f"Current production pipeline processes single discrete utterances. "
+                f"For long audio recordings, temporal segmentation or sliding window aggregation must be used."
+            )
+            
+        # Mono conversion
+        y = np.mean(data, axis=1) if orig_channels > 1 else data[:, 0]
+        
+        # Resampling
+        resampled = False
+        if orig_sr != TARGET_SR:
+            y = librosa.resample(y, orig_sr=orig_sr, target_sr=TARGET_SR, res_type="soxr_hq")
+            resampled = True
+            
+        # Peak check & normalization
+        max_abs = float(np.max(np.abs(y))) if len(y) > 0 else 0.0
+        if max_abs < 1e-4:
+            raise SilentAudioError(
+                f"Audio signal is effectively silent (peak amplitude {max_abs:.6f} < 1e-4)."
+            )
+            
+        if max_abs > 1e-6:
+            y = y / max_abs
+            
+        eff_duration = len(y) / TARGET_SR
+        preprocess_ns = time.perf_counter_ns() - t0_ns
+        
+        # Generate 100-point waveform envelope for visualizer
+        chunk_size = max(1, len(y) // 100)
+        envelope = []
+        for i in range(100):
+            seg = y[i*chunk_size:(i+1)*chunk_size]
+            envelope.append(round(float(np.max(np.abs(seg))) if len(seg) > 0 else 0.0, 3))
+            
+        meta = {
+            "filename": filename,
+            "file_size_bytes": file_size_bytes,
+            "original_sample_rate_hz": orig_sr,
+            "original_channels": orig_channels,
+            "original_duration_sec": round(orig_duration, 3),
+            "effective_duration_sec": round(eff_duration, 3),
+            "resampled": resampled,
+            "peak_normalized": True,
+            "waveform_envelope": envelope
+        }
+        return y, meta, preprocess_ns
+
+    @torch.inference_mode()
+    def predict(self, audio_bytes: bytes, filename: str = "upload.wav") -> Dict[str, Any]:
+        """
+        Runs end-to-end single-pass inference with microsecond performance profiling
+        and rigorous OOD manifold evaluation.
+        """
+        t_pipeline_start_ns = time.perf_counter_ns()
+        
+        # 1. Preprocessing & Validation
+        y, audio_meta, preprocess_ns = self.preprocess_audio_bytes(audio_bytes, filename)
+        
+        # 2. WavLM Layer 5 Feature Extraction
+        t0_extract_ns = time.perf_counter_ns()
+        inputs = self.feature_extractor(y, sampling_rate=TARGET_SR, return_tensors="pt")
+        input_values = inputs.input_values.to(self.device)
+        
+        outputs = self.backbone(input_values=input_values, output_hidden_states=True)
+        h5 = outputs.hidden_states[5][0]  # [T, 768]
+        
+        # Global Concatenation (Mean + Std)
+        m_pool = torch.mean(h5, dim=0).cpu().numpy().astype(np.float32)
+        s_pool = torch.std(h5, dim=0).cpu().numpy().astype(np.float32)
+        feat_1536 = np.concatenate([m_pool, s_pool], axis=0).reshape(1, -1)
+        extract_ns = time.perf_counter_ns() - t0_extract_ns
+        del outputs, input_values, h5
+        
+        # 3. Classifier Head Inference
+        t0_head_ns = time.perf_counter_ns()
+        feat_scaled = self.scaler.transform(feat_1536)
+        pred_class = str(self.clf.predict(feat_scaled)[0])
+        probs_raw = self.clf.predict_proba(feat_scaled)[0]
+        head_ns = time.perf_counter_ns() - t0_head_ns
+        
+        # 4. Out-of-Distribution (OOD) Evaluation
+        t0_ood_ns = time.perf_counter_ns()
+        ood_results = self.ood_detector.evaluate(feat_scaled)
+        ood_ns = time.perf_counter_ns() - t0_ood_ns
+        
+        total_pipeline_ns = time.perf_counter_ns() - t_pipeline_start_ns
+        
+        # 5. Probability & Confidence Calculation
+        prob_dict = {cls_name: round(float(prob), 4) for cls_name, prob in zip(self.clf.classes_, probs_raw)}
+        sorted_probs = sorted(prob_dict.items(), key=lambda x: x[1], reverse=True)
+        top_prob = float(sorted_probs[0][1])
+        
+        # Shannon Entropy dispersion metric (H in [0, 1])
+        eps = 1e-9
+        norm_entropy = float(-np.sum(probs_raw * np.log(probs_raw + eps)) / np.log(len(self.classes)))
+        
+        # Determine calibrated confidence tier
+        # If OOD, suppress misleading "HIGH CONFIDENCE"
+        is_ood = ood_results["status"] == "OUT_OF_DISTRIBUTION"
+        is_borderline = ood_results["status"] == "BORDERLINE"
+        
+        if is_ood:
+            calibrated_tier = "UNRELIABLE (DOMAIN MISMATCH)"
+            eligible_for_interpretation = False
+        elif is_borderline:
+            calibrated_tier = "BORDERLINE (ACOUSTIC UNCERTAINTY)"
+            eligible_for_interpretation = False
+        else:
+            if top_prob >= 0.50:
+                calibrated_tier = "HIGH"
+            elif top_prob >= 0.30:
+                calibrated_tier = "MODERATE"
+            else:
+                calibrated_tier = "LOW"
+            eligible_for_interpretation = True
+            
+        # Latency metrics in ms
+        prep_ms = round(preprocess_ns / 1e6, 3)
+        extract_ms = round(extract_ns / 1e6, 3)
+        head_ms = round(head_ns / 1e6, 3)
+        ood_ms = round(ood_ns / 1e6, 3)
+        total_ms = round(total_pipeline_ns / 1e6, 3)
+        rtf = round((total_pipeline_ns / 1e9) / audio_meta["effective_duration_sec"], 4)
+        
+        return {
+            "status": "SUCCESS",
+            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "audio": audio_meta,
+            "prediction": {
+                "predicted_class": pred_class,
+                "raw_probability": round(top_prob, 4),
+                "confidence": round(top_prob, 4),
+                "confidence_tier": calibrated_tier,
+                "normalized_entropy": round(norm_entropy, 4),
+                "eligible_for_interpretation": eligible_for_interpretation,
+                "probabilities": prob_dict,
+                "ranked_probabilities": [{"emotion": k, "probability": v} for k, v in sorted_probs],
+                "confidence_disclaimer": (
+                    "Softmax probabilities reflect hyper-plane separation in uncalibrated embedding space "
+                    "and do NOT indicate affective certainty on out-of-distribution audio."
+                )
+            },
+            "ood_diagnostics": ood_results,
+            "distribution_assessment": {
+                "status": ood_results["status"],
+                "notes": ood_results["notes"],
+                "min_centroid_distance": ood_results["min_centroid_distance"],
+                "eligibility": ood_results["eligibility"]
+            },
+            "latency": {
+                "preprocess_ms": prep_ms,
+                "feature_extraction_ms": extract_ms,
+                "classifier_head_ms": head_ms,
+                "ood_evaluation_ms": ood_ms,
+                "total_pipeline_ms": total_ms,
+                "real_time_factor": rtf
+            }
+        }
+
+
+# Global engine instance & in-memory session history
+ENGINE: Optional[VYRAInferenceEngine] = None
+SESSION_HISTORY: List[Dict[str, Any]] = []
+
+
+class VYRAHTTPHandler(SimpleHTTPRequestHandler):
+    """HTTP Request Handler for REST API and Dashboard assets."""
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=WEB_DIR, **kwargs)
+
+    def end_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Requested-With")
+        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
+        super().end_headers()
+
+    def _send_json(self, status_code: int, data: Dict[str, Any]):
+        body = json.dumps(data, indent=2).encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        """Handles CORS preflight."""
+        self.send_response(204)
+        self.end_headers()
+
+    def do_HEAD(self):
+        """Handles HEAD requests for health checks."""
+        if self.path == "/health":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            return
+        super().do_HEAD()
+
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        
+        # 1. API: /health
+        if path == "/health":
+            self._send_json(200, {
+                "status": "HEALTHY",
+                "service": "VYRA Acoustic Affect Intelligence Engine",
+                "model_loaded": ENGINE is not None,
+                "device": str(ENGINE.device) if ENGINE else "none",
+                "min_duration_sec": MIN_DURATION_SEC,
+                "max_duration_sec": MAX_DURATION_SEC,
+                "uptime_sec": round(time.time() - SERVER_START_TIME, 1)
+            })
+            return
+            
+        # 2. API: /model-info
+        if path == "/model-info":
+            if ENGINE is None:
+                self._send_json(503, {"error": "Inference engine not initialized"})
+                return
+            info = dict(ENGINE.metadata)
+            info["supported_duration_range_sec"] = [MIN_DURATION_SEC, MAX_DURATION_SEC]
+            info["ood_guardrail"] = {
+                "status": "ACTIVE",
+                "method": "Centroid Euclidean distance in StandardScaler space",
+                "training_dataset": "RAVDESS Speech (1,440 utterances)",
+                "in_distribution_threshold": ENGINE.ood_detector.threshold_in,
+                "out_of_distribution_threshold": ENGINE.ood_detector.threshold_out
+            }
+            self._send_json(200, info)
+            return
+            
+        # 3. API: /history
+        if path == "/history":
+            self._send_json(200, {
+                "total_queries": len(SESSION_HISTORY),
+                "history": list(reversed(SESSION_HISTORY[-50:]))
+            })
+            return
+            
+        # 4. API: /samples (List available sample audio for instant demo)
+        if path == "/samples":
+            samples = []
+            if os.path.exists(SAMPLE_AUDIO_DIR):
+                for f in sorted(os.listdir(SAMPLE_AUDIO_DIR)):
+                    if f.endswith(".wav"):
+                        parts = f.split("-")
+                        emotion_code = parts[2] if len(parts) >= 3 else "01"
+                        emotion_map = {"01": "neutral", "02": "calm", "03": "happy", "04": "sad",
+                                       "05": "angry", "06": "fearful", "07": "disgust", "08": "surprised"}
+                        samples.append({
+                            "filename": f,
+                            "emotion": emotion_map.get(emotion_code, "unknown"),
+                            "url": f"/samples/{f}"
+                        })
+            self._send_json(200, {"samples": samples[:12]})
+            return
+            
+        # 5. API: /samples/<filename> (Stream WAV audio file)
+        if path.startswith("/samples/"):
+            filename = os.path.basename(path)
+            sample_path = os.path.join(SAMPLE_AUDIO_DIR, filename)
+            if os.path.exists(sample_path) and filename.endswith(".wav"):
+                try:
+                    with open(sample_path, "rb") as f:
+                        content = f.read()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "audio/wav")
+                    self.send_header("Content-Length", str(len(content)))
+                    self.end_headers()
+                    self.wfile.write(content)
+                    return
+                except Exception as e:
+                    self._send_json(500, {"error": str(e)})
+                    return
+            else:
+                self._send_json(404, {"error": "Sample file not found"})
+                return
+                
+        # 6. Fallback: Serve static web assets from WEB_DIR
+        super().do_GET()
+
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        
+        # 1. API: /history/clear
+        if path == "/history/clear":
+            SESSION_HISTORY.clear()
+            self._send_json(200, {"status": "SUCCESS", "message": "Session history cleared"})
+            return
+            
+        # 2. API: /predict
+        if path == "/predict":
+            if ENGINE is None:
+                self._send_json(503, {"error": "Inference engine is not ready."})
+                return
+                
+            content_type = self.headers.get("Content-Type", "")
+            content_length = int(self.headers.get("Content-Length", 0))
+            
+            # Max 25 MB payload limit
+            if content_length > 25 * 1024 * 1024:
+                self._send_json(413, {
+                    "status": "ERROR",
+                    "error_type": "PAYLOAD_TOO_LARGE",
+                    "message": "Audio payload exceeds maximum limit of 25 MB."
+                })
+                return
+                
+            audio_bytes = None
+            filename = "upload.wav"
+            
+            try:
+                # Handle multipart/form-data
+                if "multipart/form-data" in content_type:
+                    boundary = None
+                    for part in content_type.split(";"):
+                        part = part.strip()
+                        if part.startswith("boundary="):
+                            boundary = part.split("=", 1)[1].strip('"').encode("ascii")
+                            break
+                    if not boundary:
+                        raise CorruptAudioError("No boundary found in multipart/form-data header.")
+                    
+                    raw_body = self.rfile.read(content_length)
+                    boundary_marker = b"--" + boundary
+                    parts = raw_body.split(boundary_marker)
+                    for p in parts:
+                        if b"filename=" in p:
+                            h_end = p.find(b"\r\n\r\n")
+                            if h_end != -1:
+                                header_part = p[:h_end].decode("latin-1", errors="ignore")
+                                body_part = p[h_end+4:]
+                                if body_part.endswith(b"\r\n"):
+                                    body_part = body_part[:-2]
+                                audio_bytes = body_part
+                                for line in header_part.split("\r\n"):
+                                    if "filename=" in line:
+                                        fn = line.split("filename=")[1].strip('" ;')
+                                        if fn:
+                                            filename = os.path.basename(fn)
+                                break
+                    if not audio_bytes:
+                        raise CorruptAudioError("No audio file found in multipart upload.")
+                        
+                # Handle raw audio/wav body
+                elif "audio" in content_type or "application/octet-stream" in content_type:
+                    audio_bytes = self.rfile.read(content_length)
+                    
+                # Handle JSON with base64 encoded audio
+                elif "application/json" in content_type:
+                    raw_body = self.rfile.read(content_length).decode("utf-8")
+                    json_body = json.loads(raw_body)
+                    import base64
+                    if "audio_base64" in json_body:
+                        audio_bytes = base64.b64decode(json_body["audio_base64"])
+                    filename = json_body.get("filename", filename)
+                else:
+                    audio_bytes = self.rfile.read(content_length)
+                    
+                if not audio_bytes or len(audio_bytes) == 0:
+                    raise CorruptAudioError("Empty audio payload received.")
+                    
+                # Execute single-pass inference with full guardrails
+                result = ENGINE.predict(audio_bytes, filename=filename)
+                
+                # Append to session history (keep up to 100 entries)
+                SESSION_HISTORY.append({
+                    "timestamp": result["timestamp"],
+                    "filename": result["audio"]["filename"],
+                    "duration_sec": result["audio"]["effective_duration_sec"],
+                    "predicted_class": result["prediction"]["predicted_class"],
+                    "raw_probability": result["prediction"]["raw_probability"],
+                    "confidence_tier": result["prediction"]["confidence_tier"],
+                    "ood_status": result["ood_diagnostics"]["status"],
+                    "eligible_for_interpretation": result["prediction"]["eligible_for_interpretation"],
+                    "latency_ms": result["latency"]["total_pipeline_ms"]
+                })
+                
+                self._send_json(200, result)
+            except AudioValidationError as ave:
+                self._send_json(400, {
+                    "status": "ERROR",
+                    "error_type": ave.error_type,
+                    "message": str(ave),
+                    "supported_range_sec": [MIN_DURATION_SEC, MAX_DURATION_SEC]
+                })
+            except Exception as e:
+                self._send_json(500, {
+                    "status": "ERROR",
+                    "error_type": "INFERENCE_ERROR",
+                    "message": str(e)
+                })
+            return
+            
+        self._send_json(404, {"error": f"Endpoint not found: {path}"})
+
+
+SERVER_START_TIME = time.time()
+
+def run_server(port: int = 8008):
+    global ENGINE
+    ENGINE = VYRAInferenceEngine()
+    server_address = ("0.0.0.0", port)
+    httpd = ThreadingHTTPServer(server_address, VYRAHTTPHandler)
+    print(f"\n[VYRA BACKEND ONLINE] Serving REST API & Dashboard on http://localhost:{port}")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nShutting down backend server...")
+        httpd.server_close()
+
+if __name__ == "__main__":
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8008
+    run_server(port)

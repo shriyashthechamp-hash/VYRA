@@ -1,0 +1,320 @@
+{
+  "experiment_id": "EXP-06E",
+  "experiment_title": "Robust Acoustic Input & OOD Intelligence",
+  "reconciled_folds": {
+    "source": "experiments/EXP06/validation_protocol.json",
+    "outer_folds_count": 5,
+    "actor_count": 24,
+    "sample_count": 1440
+  },
+  "acoustic_integrity_gate": {
+    "status": "VALIDATED",
+    "physical_checks": [
+      "Duration limit enforcement: [0.50s, 10.00s]",
+      "DC offset subtraction: y - mean(y)",
+      "Minimum peak gate: peak >= 0.005",
+      "Minimum RMS gate: rms >= 0.0005",
+      "Severe clipping detection: sample ratio >= 0.995 exceeding 0.02",
+      "Voice activity detection: frame RMS >= 0.003 and fraction >= 0.15",
+      "Spectral variance check: stationary noise / room rumble rejection"
+    ],
+    "safe_normalization": "Target 0.95 peak with bounded maximum gain of +18 dB (8.0x)"
+  },
+  "ood_algorithm_comparison": {
+    "Cosine_Distance": {
+      "in_domain_acceptance_mean": 93.13,
+      "in_domain_acceptance_std": 4.02,
+      "uncertain_rate_mean": 5.55,
+      "false_rejection_rate_mean": 1.32,
+      "isotropic_noise_false_acceptance": 0.0,
+      "mean_noise_dist": 0.998,
+      "mean_test_dist": 0.017,
+      "verdict": "RECOMMENDED PRODUCTION METRIC (Solves isotropic sphere vulnerability, robust across speakers)"
+    },
+    "Euclidean_Centroid": {
+      "in_domain_acceptance_mean": 92.33,
+      "in_domain_acceptance_std": 5.14,
+      "uncertain_rate_mean": 6.2,
+      "false_rejection_rate_mean": 1.47,
+      "isotropic_noise_false_acceptance": 100.0,
+      "mean_noise_dist": 39.66,
+      "mean_test_dist": 37.16,
+      "verdict": "LEGACY FLAWED (Vulnerable to high-dimensional isotropic sphere noise)"
+    },
+    "PCA_Subspace_Residual_k16": {
+      "in_domain_acceptance_mean": 81.22,
+      "uncertain_rate_mean": 10.15,
+      "false_rejection_rate_mean": 8.63,
+      "isotropic_noise_false_acceptance": 0.0,
+      "verdict": "SUBOPTIMAL (Discards speaker individuality in residual space)"
+    },
+    "Shrinkage_Mahalanobis": {
+      "in_domain_acceptance_mean": 0.0,
+      "false_rejection_rate_mean": 100.0,
+      "isotropic_noise_false_acceptance": 0.0,
+      "verdict": "FAILED (Curse of dimensionality: N=1140 < D=1536 overfits training subspace)"
+    }
+  },
+  "challenge_set_summary": {
+    "total_samples": 12,
+    "digital_silence_action": "REJECTED_INVALID_AUDIO",
+    "low_volume_speech_action": "REJECTED_INVALID_AUDIO",
+    "background_noise_action": "REJECTED_NO_SPEECH",
+    "synthetic_music_chord_action": "REJECTED_NO_SPEECH",
+    "studio_vocal_harmonic_action": "REJECTED_OUT_OF_DISTRIBUTION (Cosine dist = 0.3908)",
+    "environmental_percussion_action": "REJECTED_OUT_OF_DISTRIBUTION (Cosine dist = 0.2111)",
+    "mathematics_narration_short_action": "REJECTED_OUT_OF_DISTRIBUTION (Cosine dist = 0.2957)",
+    "long_form_narration_action": "REJECTED_INVALID_AUDIO (Duration > 10.0s)",
+    "unseen_vocalist_action": "REJECTED_OUT_OF_DISTRIBUTION (Cosine dist = 0.3908)",
+    "telephony_band_speech_action": "FLAGGED_UNCERTAIN (Cosine dist = 0.0357)",
+    "noisy_microphone_action": "REJECTED_OUT_OF_DISTRIBUTION (Cosine dist = 0.0972)",
+    "in_domain_speech_action": "ACCEPTED_IN_DISTRIBUTION (Cosine dist = 0.0095)"
+  },
+  "coverage_vs_performance": {
+    "coverage_at_tau_in": 93.13,
+    "accuracy_at_tau_in": 77.14,
+    "uar_at_tau_in": 76.83
+  },
+  "speaker_actor_summary": [
+    {
+      "actor_id": 1,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0166,
+      "acceptance_rate": 0.9167,
+      "ci_95_low": 0.8333,
+      "ci_95_high": 0.9833,
+      "accuracy": 0.85
+    },
+    {
+      "actor_id": 2,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0144,
+      "acceptance_rate": 1.0,
+      "ci_95_low": 1.0,
+      "ci_95_high": 1.0,
+      "accuracy": 0.95
+    },
+    {
+      "actor_id": 3,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0231,
+      "acceptance_rate": 0.8,
+      "ci_95_low": 0.7,
+      "ci_95_high": 0.9,
+      "accuracy": 0.85
+    },
+    {
+      "actor_id": 4,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0158,
+      "acceptance_rate": 1.0,
+      "ci_95_low": 1.0,
+      "ci_95_high": 1.0,
+      "accuracy": 0.7
+    },
+    {
+      "actor_id": 5,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0166,
+      "acceptance_rate": 1.0,
+      "ci_95_low": 1.0,
+      "ci_95_high": 1.0,
+      "accuracy": 0.8667
+    },
+    {
+      "actor_id": 6,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0217,
+      "acceptance_rate": 0.7667,
+      "ci_95_low": 0.65,
+      "ci_95_high": 0.8667,
+      "accuracy": 0.85
+    },
+    {
+      "actor_id": 7,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.014,
+      "acceptance_rate": 1.0,
+      "ci_95_low": 1.0,
+      "ci_95_high": 1.0,
+      "accuracy": 0.8167
+    },
+    {
+      "actor_id": 8,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0171,
+      "acceptance_rate": 0.95,
+      "ci_95_low": 0.8833,
+      "ci_95_high": 1.0,
+      "accuracy": 0.8333
+    },
+    {
+      "actor_id": 9,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0221,
+      "acceptance_rate": 0.7833,
+      "ci_95_low": 0.6829,
+      "ci_95_high": 0.8833,
+      "accuracy": 0.6
+    },
+    {
+      "actor_id": 10,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0211,
+      "acceptance_rate": 0.8833,
+      "ci_95_low": 0.7996,
+      "ci_95_high": 0.9667,
+      "accuracy": 0.6833
+    },
+    {
+      "actor_id": 11,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0159,
+      "acceptance_rate": 1.0,
+      "ci_95_low": 1.0,
+      "ci_95_high": 1.0,
+      "accuracy": 0.8333
+    },
+    {
+      "actor_id": 12,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0131,
+      "acceptance_rate": 1.0,
+      "ci_95_low": 1.0,
+      "ci_95_high": 1.0,
+      "accuracy": 0.8667
+    },
+    {
+      "actor_id": 13,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0185,
+      "acceptance_rate": 0.9333,
+      "ci_95_low": 0.8667,
+      "ci_95_high": 0.9833,
+      "accuracy": 0.5333
+    },
+    {
+      "actor_id": 14,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.016,
+      "acceptance_rate": 0.9833,
+      "ci_95_low": 0.95,
+      "ci_95_high": 1.0,
+      "accuracy": 0.8
+    },
+    {
+      "actor_id": 15,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0162,
+      "acceptance_rate": 0.9833,
+      "ci_95_low": 0.95,
+      "ci_95_high": 1.0,
+      "accuracy": 0.8167
+    },
+    {
+      "actor_id": 16,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0149,
+      "acceptance_rate": 1.0,
+      "ci_95_low": 1.0,
+      "ci_95_high": 1.0,
+      "accuracy": 0.8167
+    },
+    {
+      "actor_id": 17,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0216,
+      "acceptance_rate": 0.85,
+      "ci_95_low": 0.75,
+      "ci_95_high": 0.9333,
+      "accuracy": 0.55
+    },
+    {
+      "actor_id": 18,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0207,
+      "acceptance_rate": 0.9,
+      "ci_95_low": 0.8167,
+      "ci_95_high": 0.9667,
+      "accuracy": 0.8333
+    },
+    {
+      "actor_id": 19,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0172,
+      "acceptance_rate": 0.9167,
+      "ci_95_low": 0.8333,
+      "ci_95_high": 0.9833,
+      "accuracy": 0.7
+    },
+    {
+      "actor_id": 20,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0204,
+      "acceptance_rate": 0.8667,
+      "ci_95_low": 0.7833,
+      "ci_95_high": 0.9333,
+      "accuracy": 0.7167
+    },
+    {
+      "actor_id": 21,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0138,
+      "acceptance_rate": 1.0,
+      "ci_95_low": 1.0,
+      "ci_95_high": 1.0,
+      "accuracy": 0.8833
+    },
+    {
+      "actor_id": 22,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0121,
+      "acceptance_rate": 1.0,
+      "ci_95_low": 1.0,
+      "ci_95_high": 1.0,
+      "accuracy": 0.8167
+    },
+    {
+      "actor_id": 23,
+      "gender": "male",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0194,
+      "acceptance_rate": 0.8333,
+      "ci_95_low": 0.7333,
+      "ci_95_high": 0.9333,
+      "accuracy": 0.6667
+    },
+    {
+      "actor_id": 24,
+      "gender": "female",
+      "n_samples": 60,
+      "mean_cosine_dist": 0.0148,
+      "acceptance_rate": 0.9667,
+      "ci_95_low": 0.9167,
+      "ci_95_high": 1.0,
+      "accuracy": 0.7
+    }
+  ]
+}

@@ -53,3 +53,18 @@ models/*.safetensors
 # IDEs
 .vscode/
 .idea/
+
+# Frontend dependencies and builds
+node_modules/
+web/dist/
+.vite-temp/
+
+# External cloned UI reference repositories
+references/inspira-ui/
+references/recharts/
+references/shadcn-ui/
+references/wavesurfer.js/
+
+# Local agent runtime state
+.gravitas/
+.agents/

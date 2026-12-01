@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VYRA — Acoustic Paralinguistic Intelligence Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header & System Telemetry -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="logo-mark">
+          <span class="pulse-dot"></span>
+          <span class="logo-text">VYRA</span>
+        </div>
+        <div class="brand-divider"></div>
+        <div class="header-titles">
+          <h1>Acoustic Paralinguistic Intelligence Engine</h1>
+          <p class="subtitle">Frozen WavLM Base Plus · Layer 5 Global Concatenation · 1,536-dim Representation</p>
+        </div>
+      </div>
+      <div class="telemetry-strip">
+        <div class="telemetry-pill">
+          <span class="status-indicator live" id="backendStatusDot"></span>
+          <span class="telemetry-label">BACKEND:</span>
+          <span class="telemetry-val" id="backendStatusText">CHECKING...</span>
+        </div>
+        <div class="telemetry-pill">
+          <span class="telemetry-label">LAYER:</span>
+          <span class="telemetry-val highlight">LAYER 5 (1536D)</span>
+        </div>
+        <div class="telemetry-pill">
+          <span class="telemetry-label">BENCHMARK UAR:</span>
+          <span class="telemetry-val">76.89%</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Paralinguistic Context Notice -->
+    <div class="context-banner">
+      <div class="banner-icon">ℹ</div>
+      <div class="banner-content">
+        <strong>Acoustic Paralinguistics (HOW) vs. NLP Sentiment (WHAT):</strong>
+        VYRA processes raw speech acoustics (fundamental pitch, vocal tract resonant formant trajectories, harmonic-to-noise ratio, glottal excitation dynamics) to estimate vocal affect directly from voice waveforms, completely independent of text transcription.
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <main class="main-grid">
+      <!-- Left Column: Audio Input, Quick Samples & Visualizer -->
+      <section class="panel input-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-step">01</span>
+            <h2>Acoustic Input & Signal Inspection</h2>
+          </div>
+          <span class="badge" id="audioStateBadge">AWAITING AUDIO</span>
+        </div>
+
+        <!-- Sample Benchmark Audio Selector -->
+        <div class="quick-samples-box">
+          <div class="quick-samples-label">
+            <span>Test Benchmark Audio (RAVDESS Speech):</span>
+            <span class="subtext">Instant 1-click evaluation samples</span>
+          </div>
+          <div class="quick-samples-grid" id="samplesContainer">
+            <button class="sample-btn" data-file="03-01-01-01-01-01-01.wav" data-emotion="neutral">Neutral</button>
+            <button class="sample-btn" data-file="03-01-02-01-01-01-01.wav" data-emotion="calm">Calm</button>
+            <button class="sample-btn" data-file="03-01-03-01-01-01-01.wav" data-emotion="happy">Happy</button>
+            <button class="sample-btn" data-file="03-01-04-01-01-01-01.wav" data-emotion="sad">Sad</button>
+            <button class="sample-btn" data-file="03-01-05-01-01-01-01.wav" data-emotion="angry">Angry</button>
+            <button class="sample-btn" data-file="03-01-06-01-01-01-01.wav" data-emotion="fearful">Fearful</button>
+            <button class="sample-btn" data-file="03-01-07-01-01-01-01.wav" data-emotion="disgust">Disgust</button>
+            <button class="sample-btn" data-file="03-01-08-01-01-01-01.wav" data-emotion="surprised">Surprised</button>
+          </div>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div class="upload-dropzone" id="dropzone">
+          <input type="file" id="audioFileInput" accept=".wav,audio/wav" class="file-input-hidden">
+          <div class="dropzone-content">
+            <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path d="M12 2v20M17 5v14M7 8v8M22 10v4M2 10v4"/>
+            </svg>
+            <div class="dropzone-text">
+              <span class="primary-text">Drop WAV audio file here or <span class="browse-link">browse</span></span>
+              <span class="secondary-text">Supported: PCM WAV · Mono / Stereo · 16–48 kHz · 0.5s–10.0s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Duration Gating Warning Banner -->
+        <div class="duration-warning-banner" id="durationWarningBanner">
+          <strong>⚠ Unsupported Audio Duration:</strong>
+          <span id="durationWarningText">Audio must be between 0.50s and 10.00s.</span>
+        </div>
+
+        <!-- Waveform Visualizer & Playback -->
+        <div class="waveform-container" id="waveformBox">
+          <div class="waveform-header">
+            <span class="waveform-label">ACOUSTIC WAVEFORM ENVELOPE</span>
+            <span class="waveform-time" id="waveformTime">0.00s / 0.00s</span>
+          </div>
+          <canvas id="waveformCanvas" width="560" height="90"></canvas>
+          <div class="player-controls">
+            <button class="play-btn" id="playBtn" disabled>
+              <span id="playIcon">▶</span>
+              <span id="playText">Play</span>
+            </button>
+            <audio id="audioPlayer" class="native-audio-hidden"></audio>
+            <span class="file-tag" id="currentFileName">No file loaded</span>
+          </div>
+        </div>
+
+        <!-- Audio Specs Telemetry Grid -->
+        <div class="specs-grid">
+          <div class="spec-card">
+            <span class="spec-label">DURATION</span>
+            <span class="spec-val" id="specDuration">—</span>
+          </div>
+          <div class="spec-card">
+            <span class="spec-label">SAMPLE RATE</span>
+            <span class="spec-val" id="specSampleRate">—</span>
+          </div>
+          <div class="spec-card">
+            <span class="spec-label">CHANNELS</span>
+            <span class="spec-val" id="specChannels">—</span>
+          </div>
+          <div class="spec-card">
+            <span class="spec-label">TARGET SR</span>
+            <span class="spec-val highlight">16,000 Hz</span>
+          </div>
+        </div>
+
+        <!-- Action Trigger -->
+        <button class="action-btn" id="predictBtn" disabled>
+          <span class="btn-spinner" id="btnSpinner"></span>
+          <span id="btnText">Execute Paralinguistic Inference</span>
+        </button>
+      </section>
+
+      <!-- Right Column: Results, Probabilities & Telemetry -->
+      <section class="panel results-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-step">02</span>
+            <h2>Paralinguistic Inference & Affect Diagnostics</h2>
+          </div>
+          <span class="badge" id="inferenceStatusBadge">STANDBY</span>
+        </div>
+
+        <!-- OOD Domain Mismatch Warning Banner -->
+        <div class="ood-warning-banner" id="oodWarningBanner">
+          <div class="ood-warning-title">
+            <span>⚠</span>
+            <span>OUT-OF-DISTRIBUTION ACOUSTIC DOMAIN DETECTED</span>
+          </div>
+          <div id="oodWarningContent">
+            This recording lies far outside the verified training manifold. Softmax probabilities reflect geometric distance artifacts in uncalibrated open space and do NOT indicate emotional certainty. Prediction is ineligible for affective interpretation.
+          </div>
+        </div>
+
+        <!-- Inference Failure Notification Banner -->
+        <div class="inference-error-banner" id="inferenceErrorBanner">
+          <div class="inference-error-title">
+            <span>✕</span>
+            <span>INFERENCE EXECUTION FAILED</span>
+          </div>
+          <div id="inferenceErrorContent">
+            The request could not be processed. Details will appear here.
+          </div>
+        </div>
+
+        <!-- Primary Prediction Display -->
+        <div class="primary-prediction-card" id="primaryPredictionCard">
+          <div class="primary-prediction-meta">
+            <span class="meta-subtitle">PREDICTED ACOUSTIC CLASS</span>
+            <div class="prediction-headline-row">
+              <span class="prediction-class" id="primaryPredictedClass">—</span>
+              <span class="tier-pill" id="confidenceTierPill">NO PREDICTION</span>
+              <span class="eligibility-pill" id="eligibilityPill">AWAITING EVAL</span>
+            </div>
+            <p class="prediction-disclaimer" id="predictionDisclaimerText">
+              * Target corresponds to the 8-class RAVDESS acoustic affect taxonomy. Evaluated using frozen WavLM Layer 5 global concatenation.
+            </p>
+          </div>
+          <div class="confidence-dial-box">
+            <div class="confidence-dial">
+              <span class="confidence-val" id="primaryConfidenceVal">0.0%</span>
+              <span class="confidence-sublabel">TOP PROBABILITY</span>
+            </div>
+            <div class="dispersion-indicator">
+              <span class="dispersion-label">SHANNON ENTROPY:</span>
+              <span class="dispersion-val" id="primaryEntropyVal">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Probability Distribution Chart -->
+        <div class="distribution-card">
+          <div class="dist-header">
+            <h3>Class Probability Distribution</h3>
+            <span class="dist-caption">8-Class Multinomial Posterior</span>
+          </div>
+          <div class="probability-bars" id="probabilityBarsContainer">
+            <!-- Dynamic Class Bars Injected Here -->
+            <div class="empty-state-notice">Run inference to view class probability distribution.</div>
+          </div>
+        </div>
+
+        <!-- Audio Quality & Integrity Diagnostics Card -->
+        <div class="telemetry-card" style="margin-top: 14px;">
+          <div class="telemetry-header">
+            <h3>Acoustic Quality & Signal Integrity (EXP-06E Gate)</h3>
+            <span class="rtf-badge" id="vadBadge">VAD: —</span>
+          </div>
+          <div class="latency-breakdown-grid">
+            <div class="latency-step">
+              <span class="l-label">Raw Peak Amp</span>
+              <span class="l-val" id="diagPeak">—</span>
+            </div>
+            <div class="latency-step">
+              <span class="l-label">Raw RMS Energy</span>
+              <span class="l-val" id="diagRms">—</span>
+            </div>
+            <div class="latency-step">
+              <span class="l-label">Crest Factor</span>
+              <span class="l-val" id="diagCrest">—</span>
+            </div>
+            <div class="latency-step">
+              <span class="l-label">Clipping Ratio</span>
+              <span class="l-val" id="diagClip">—</span>
+            </div>
+            <div class="latency-step">
+              <span class="l-label">Safe Gain Applied</span>
+              <span class="l-val" id="diagGain">—</span>
+            </div>
+            <div class="latency-step highlight">
+              <span class="l-label">Cosine OOD Dist</span>
+              <span class="l-val" id="diagOodDist">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latency & Pipeline Telemetry -->
+        <div class="telemetry-card">
+          <div class="telemetry-header">
+            <h3>Latency & Computational Accounting</h3>
+            <span class="rtf-badge" id="rtfBadge">RTF: —</span>
+          </div>
+          <div class="latency-breakdown-grid">
+            <div class="latency-step">
+              <span class="l-label">Preprocess & Normalization</span>
+              <span class="l-val" id="latPreprocess">—</span>
+            </div>
+            <div class="latency-step">
+              <span class="l-label">WavLM Backbone (L0–L5)</span>
+              <span class="l-val" id="latBackbone">—</span>
+            </div>
+            <div class="latency-step">
+              <span class="l-label">1536d Logistic Head</span>
+              <span class="l-val" id="latHead">—</span>
+            </div>
+            <div class="latency-step">
+              <span class="l-label">OOD Guardrail</span>
+              <span class="l-val" id="latOod">—</span>
+            </div>
+            <div class="latency-step highlight">
+              <span class="l-label">Total Latency</span>
+              <span class="l-val" id="latTotal">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Distribution Boundary Assessment -->
+        <div class="distribution-alert-box" id="distributionAlertBox">
+          <div class="dist-status-row">
+            <span class="dist-status-tag" id="distStatusTag">DISTRIBUTION CHECK: STANDBY</span>
+          </div>
+          <ul class="dist-notes-list" id="distNotesList">
+            <li>Awaiting audio evaluation to test acoustic domain boundaries.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Session Prediction History Section -->
+    <section class="history-section">
+      <div class="history-header">
+        <div class="history-title-group">
+          <h3>Session Prediction History</h3>
+          <span class="history-caption">In-memory session log (no external audio persistence)</span>
+        </div>
+        <button class="clear-history-btn" id="clearHistoryBtn">Clear History</button>
+      </div>
+      <div class="history-table-wrapper">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Filename</th>
+              <th>Duration</th>
+              <th>Predicted Affect</th>
+              <th>Top Probability</th>
+              <th>OOD Assessment</th>
+              <th>Eligibility</th>
+              <th>Latency</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr class="empty-row">
+              <td colspan="7">No predictions recorded in this session.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-left">
+        <span>VYRA Acoustic Intelligence · Research Milestone EXP-06F (Cosine OOD Guardrail & Safe Preprocessing)</span>
+      </div>
+      <div class="footer-right">
+        <span>Engine: WavLM Base Plus (Layer 5) + LogisticRegression · Apple M4 Architecture</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js?v=2.2"></script>
+</body>
+</html>

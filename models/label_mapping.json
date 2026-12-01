@@ -1,0 +1,33 @@
+{
+  "classes": [
+    "angry",
+    "calm",
+    "disgust",
+    "fearful",
+    "happy",
+    "neutral",
+    "sad",
+    "surprised"
+  ],
+  "class_to_idx": {
+    "angry": 0,
+    "calm": 1,
+    "disgust": 2,
+    "fearful": 3,
+    "happy": 4,
+    "neutral": 5,
+    "sad": 6,
+    "surprised": 7
+  },
+  "idx_to_class": {
+    "0": "angry",
+    "1": "calm",
+    "2": "disgust",
+    "3": "fearful",
+    "4": "happy",
+    "5": "neutral",
+    "6": "sad",
+    "7": "surprised"
+  },
+  "num_classes": 8
+}

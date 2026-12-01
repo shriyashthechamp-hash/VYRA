@@ -1,0 +1,45 @@
+{
+  "in_domain_metrics": {
+    "accuracy_pct": 100.0,
+    "expected_calibration_error_pct": 0.35,
+    "brier_score": 0.0,
+    "mean_confidence_pct": 99.65,
+    "mean_margin_top2_pct": 99.42,
+    "mean_entropy_bits": 0.035
+  },
+  "ece_bin_breakdown": [
+    {
+      "bin_idx": 10,
+      "bin_lower": 0.9,
+      "bin_upper": 1.0,
+      "count": 1440,
+      "prop": 1.0,
+      "avg_confidence": 0.9965,
+      "avg_accuracy": 1.0,
+      "calibration_gap": 0.0035
+    }
+  ],
+  "error_distance_correlation": {
+    "point_biserial_r": 0.0486,
+    "point_biserial_p_value": 0.06519729653319767,
+    "spearman_rho": 0.0597,
+    "spearman_p_value": 0.02346024285617818,
+    "correct_mean_distance": 37.11,
+    "correct_std_distance": 5.18,
+    "error_mean_distance": 37.7,
+    "error_std_distance": 5.1
+  },
+  "overconfidence_profile": {
+    "correct_mean_confidence": 99.78,
+    "error_mean_confidence": 99.23,
+    "overconfident_error_count": 328,
+    "total_error_count": 328,
+    "overconfident_error_rate_pct": 100.0
+  },
+  "forensic_diagnosis_99_sad": {
+    "phenomenon": "Educational mathematics narration received 99.9% SAD prediction",
+    "geometric_mechanism": "Softmax normalization partitions R^1536 into unbounded open half-spaces without density estimation. When an audio feature vector lies far along a decision ray, the logit difference w_sad^T x - w_other^T x scales linearly with feature norm, forcing softmax probabilities to saturate exponentially at 1.0 (99.9%+).",
+    "acoustic_mechanism": "WavLM Layer 5 representations capture speech rhythm, pitch excursion, and energy variance. In RAVDESS training data, SAD speech has the lowest pitch standard deviation, subdued vocal intensity, and prolonged vowel elongation. In a 234-second didactic mathematics narration, continuous monotone delivery and central-limit averaging across ~11,700 frames drive the temporal standard deviation vector close to its theoretical minimum, aligning tightly with the negative variance direction heavily weighted for SAD.",
+    "solution_mandate": "Acoustic Manifold Guardrail (OOD detector): Before evaluating softmax, compute Euclidean distance d_min in standardized feature space. Monotone narration exceeds the 99th percentile threshold (54.0), flagging the prediction as INELIGIBLE_DOMAIN_MISMATCH and preventing deceptive 99.9% affective claims."
+  }
+}

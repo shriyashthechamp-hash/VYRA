@@ -1,0 +1,180 @@
+{
+  "experiment_id": "EXP-06D",
+  "experiment_title": "Independent OOD Validation & Threshold Forensics",
+  "timestamp_utc": "2026-11-29 05:13:34",
+  "threshold_provenance": {
+    "production_metadata_file": "models/ood_metadata.json",
+    "feature_dim": 1536,
+    "total_samples_used_in_estimation": 1440,
+    "actors_contributing_to_estimation": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    "actors_used_for_evaluation": "None in isolation; all 24 evaluated against centroids computed with their own data",
+    "actor_leakage_present": true,
+    "leakage_mechanism": "StandardScaler and 8 class centroids were computed over all 1,440 embeddings simultaneously. The distance percentiles (p95=44.51 -> 45.0, p99=53.97 -> 54.0) included vectors from all 24 actors. No cross-validation partition was isolated during threshold selection.",
+    "critical_question_answer": {
+      "question": "Was the 92.92% in-domain acceptance rate calculated using a threshold estimated without access to the corresponding held-out actors?",
+      "verdict": "NO. The threshold was contaminated by global dataset access.",
+      "scientific_status": "DOWNGRADED TO EXPLORATORY",
+      "justification": "Although EXP-06C evaluate_ood_cv.py partitioned training actors to compute centroids per fold, the acceptance rate was assessed against the FIXED GLOBAL 45.0 threshold, which was originally estimated with knowledge of all 24 actors. True independent validation requires threshold estimation without any access to the outer test partition."
+    }
+  },
+  "speaker_independent_summary": {
+    "pooled_samples": 1440,
+    "protocol_A_train_percentile": {
+      "mean_tau_in": 44.58,
+      "mean_tau_out": 53.73,
+      "pooled_acceptance_rate": 92.22,
+      "pooled_uncertainty_rate": 6.32,
+      "pooled_false_rejection_rate": 1.46
+    },
+    "protocol_B_inner_val_percentile": {
+      "mean_tau_in": 46.47,
+      "mean_tau_out": 55.55,
+      "pooled_acceptance_rate": 95.62,
+      "pooled_uncertainty_rate": 3.4,
+      "pooled_false_rejection_rate": 0.97
+    },
+    "production_fixed_45_54": {
+      "pooled_acceptance_rate": 92.92,
+      "pooled_uncertainty_rate": 5.69,
+      "pooled_false_rejection_rate": 1.39,
+      "status": "EXPLORATORY (Contaminated by global 24-actor threshold fitting)"
+    }
+  },
+  "silence_gate_audit": [
+    {
+      "test_case": "digital_silence",
+      "raw_peak": 0.0,
+      "raw_rms": 0.0,
+      "current_backend_peak_gate_rejected": true,
+      "policy_rms_gate_rejected": true,
+      "post_norm_rms": 0.0,
+      "amplification_factor": 1.0,
+      "security_discrepancy": false
+    },
+    {
+      "test_case": "near_digital_silence_1e-5",
+      "raw_peak": 1e-05,
+      "raw_rms": 1e-05,
+      "current_backend_peak_gate_rejected": true,
+      "policy_rms_gate_rejected": true,
+      "post_norm_rms": 1.0,
+      "amplification_factor": 100000.0,
+      "security_discrepancy": false
+    },
+    {
+      "test_case": "single_impulse_spike",
+      "raw_peak": 0.5,
+      "raw_rms": 0.002282,
+      "current_backend_peak_gate_rejected": false,
+      "policy_rms_gate_rejected": false,
+      "post_norm_rms": 0.004564,
+      "amplification_factor": 2.0,
+      "security_discrepancy": false
+    },
+    {
+      "test_case": "background_noise_ambient",
+      "raw_peak": 0.008958,
+      "raw_rms": 0.001999,
+      "current_backend_peak_gate_rejected": false,
+      "policy_rms_gate_rejected": false,
+      "post_norm_rms": 0.223182,
+      "amplification_factor": 111.63,
+      "security_discrepancy": false
+    },
+    {
+      "test_case": "low_volume_speech_attenuated_30dB",
+      "raw_peak": 0.001203,
+      "raw_rms": 0.00012,
+      "current_backend_peak_gate_rejected": false,
+      "policy_rms_gate_rejected": true,
+      "post_norm_rms": 0.099648,
+      "amplification_factor": 831.04,
+      "security_discrepancy": true
+    },
+    {
+      "test_case": "nominal_speech",
+      "raw_peak": 0.040111,
+      "raw_rms": 0.003997,
+      "current_backend_peak_gate_rejected": false,
+      "policy_rms_gate_rejected": false,
+      "post_norm_rms": 0.099648,
+      "amplification_factor": 24.93,
+      "security_discrepancy": false
+    }
+  ],
+  "mathematics_narration_audit": {
+    "audio_availability": "NOT_AVAILABLE_ON_DISK",
+    "audio_source": "Uploaded via web interface, buffered in RAM, not persisted to disk",
+    "historical_processing_path": {
+      "processed_as_single_utterance": true,
+      "truncated": false,
+      "pooling_method": "Temporal mean and standard deviation computed across all ~11,700 frames",
+      "code_path": "Direct feed into WavLM feature_extractor + backbone forward pass without windowing"
+    },
+    "sad_prediction_explanation_status": "EXPLICIT_HYPOTHESIS_BASED_ON_MODEL_COEFFICIENTS",
+    "hypothesis_details": "Because the original 234.17s recording was not committed to disk, the explanation remains a formal scientific hypothesis: Continuous uninflected didactic narration combined with central-limit averaging across 11,700 frames artificially minimizes temporal feature variance, directly triggering the large positive logistic regression weights for low standard deviation assigned to RAVDESS SAD utterances.",
+    "pre_inference_gate_verification": {
+      "max_duration_sec": 10.0,
+      "min_duration_sec": 0.5,
+      "rejection_timing": "BEFORE WavLM feature extraction and before model forward pass",
+      "exception_class": "DurationLimitExceededError",
+      "http_status_code": 400,
+      "silent_truncation": false
+    }
+  },
+  "latency_reproduction": [
+    {
+      "boundary": "Cold-Start Full Pipeline",
+      "scope": "Model loading + first forward pass + memory graph allocation",
+      "median_ms": 738.65,
+      "p95_ms": 738.65,
+      "notes": "One-time cost on process start"
+    },
+    {
+      "boundary": "Warm Model Inference",
+      "scope": "Audio decode + resample + WavLM L0..5 + Scaler + LogReg + OOD Centroid Check",
+      "median_ms": 39.36,
+      "p95_ms": 40.86,
+      "notes": "Steady-state in-memory execution"
+    },
+    {
+      "boundary": "API Request Latency",
+      "scope": "HTTP POST multipart parse + Warm Model Inference + JSON serialization + network transfer",
+      "median_ms": 43.86,
+      "p95_ms": 46.86,
+      "notes": "Estimated loopback socket overhead"
+    },
+    {
+      "boundary": "Browser End-to-End Latency",
+      "scope": "File input read + API roundtrip + DOM update & Canvas chart rendering",
+      "median_ms": 55.86,
+      "p95_ms": 66.86,
+      "notes": "Client-perceived response time"
+    }
+  ]
+}

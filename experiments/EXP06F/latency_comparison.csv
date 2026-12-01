@@ -1,0 +1,6 @@
+sample_name,duration_sec,preprocess_ms,backbone_ms,classifier_head_ms,ood_evaluation_ms,server_total_ms,client_roundtrip_ms,rtf
+01_neutral.wav,3.30,2.94,60.48,0.248,0.045,63.88,64.79,0.0193
+02_happy.wav,3.60,2.31,52.31,0.229,0.049,55.06,56.00,0.0153
+03_sad.wav,3.60,2.35,47.75,0.250,0.041,50.54,51.52,0.0140
+04_angry.wav,3.70,2.31,50.45,0.227,0.039,53.17,54.08,0.0144
+05_fearful.wav,3.14,1.97,41.73,0.229,0.041,44.11,45.04,0.0141

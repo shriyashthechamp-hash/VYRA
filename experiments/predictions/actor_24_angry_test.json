@@ -1,0 +1,91 @@
+{
+  "status": "SUCCESS",
+  "timestamp_utc": "2026-11-23 14:43:37",
+  "audio": {
+    "audio_path": "/Users/shriyasdeshmukh/VYRA/datasets/raw/ravdess/Audio_Speech_Actors_01-24/Actor_24/03-01-05-02-02-02-24.wav",
+    "filename": "03-01-05-02-02-02-24.wav",
+    "file_size_bytes": 546582,
+    "original_sample_rate_hz": 48000,
+    "original_channels": 1,
+    "original_duration_sec": 5.1051,
+    "target_sample_rate_hz": 16000,
+    "effective_duration_sec": 5.1051,
+    "num_samples_16k": 81682,
+    "resampled": true,
+    "peak_normalized": true,
+    "raw_max_abs_amplitude": 0.345528,
+    "load_time_sec": 0.3676
+  },
+  "prediction": {
+    "predicted_emotion": "angry",
+    "confidence": 1.0,
+    "normalized_entropy": 0.0002,
+    "probabilities": {
+      "angry": 1.0,
+      "calm": 0.0,
+      "disgust": 0.0,
+      "fearful": 0.0,
+      "happy": 0.0,
+      "neutral": 0.0,
+      "sad": 0.0,
+      "surprised": 0.0
+    },
+    "ranked_predictions": [
+      {
+        "emotion": "angry",
+        "probability": 1.0
+      },
+      {
+        "emotion": "calm",
+        "probability": 0.0
+      },
+      {
+        "emotion": "disgust",
+        "probability": 0.0
+      },
+      {
+        "emotion": "fearful",
+        "probability": 0.0
+      },
+      {
+        "emotion": "happy",
+        "probability": 0.0
+      },
+      {
+        "emotion": "neutral",
+        "probability": 0.0
+      },
+      {
+        "emotion": "sad",
+        "probability": 0.0
+      },
+      {
+        "emotion": "surprised",
+        "probability": 0.0
+      }
+    ]
+  },
+  "distribution_assessment": {
+    "status": "IN_DISTRIBUTION",
+    "confidence_level": "HIGH",
+    "notes": [
+      "Audio belongs to RAVDESS benchmark corpus."
+    ]
+  },
+  "latency_metrics": {
+    "audio_duration_sec": 5.1051,
+    "audio_load_preprocess_ms": 367.6,
+    "wavlm_embedding_extraction_ms": 2263.11,
+    "classifier_inference_ms": 2.71,
+    "total_processing_ms": 2633.42,
+    "real_time_factor_rtf": 0.5158,
+    "device": "cpu"
+  },
+  "model_spec": {
+    "model_path": "/Users/shriyasdeshmukh/VYRA/models/wavlm_logreg_exp03.joblib",
+    "scaler_path": "/Users/shriyasdeshmukh/VYRA/models/wavlm_scaler_exp03.joblib",
+    "base_ssl_model": "microsoft/wavlm-base-plus",
+    "classifier": "LogisticRegression(C=1.0, class_weight='balanced')",
+    "feature_dimension": 1536
+  }
+}

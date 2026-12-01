@@ -1,0 +1,31 @@
+{
+  "dataset_name": "CREMA-D",
+  "component": "AudioWAV",
+  "license": "Open Database License (ODbL) v1.0",
+  "upstream_repository": "https://github.com/CheyClar/CREMA-D",
+  "source_mirror": "https://huggingface.co/datasets/cfahlgren1/crema-d",
+  "acquisition_timestamp": "2026-11-30T11:51:00Z",
+  "total_files": 7442,
+  "total_size_bytes": 605899936,
+  "total_size_mb": 577.83,
+  "audio_specifications": {
+    "format": "RIFF/WAVE",
+    "encoding": "PCM_16 (Signed 16-bit integer)",
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "channel_layout": "Mono"
+  },
+  "integrity_summary": {
+    "total_audited": 7442,
+    "sha256_match_count": 7442,
+    "sha256_match_rate": 1.0,
+    "corrupt_files": 0,
+    "decoding_error_count": 0
+  },
+  "storage_paths": {
+    "audio_directory": "datasets/raw/crema_d/AudioWAV",
+    "stubs_backup_directory": "datasets/raw/crema_d/AudioWAV_lfs_stubs_backup",
+    "demographics_csv": "datasets/raw/crema_d/VideoDemographics.csv",
+    "sentence_filenames_csv": "datasets/raw/crema_d/SentenceFilenames.csv"
+  }
+}

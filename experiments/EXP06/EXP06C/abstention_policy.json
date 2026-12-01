@@ -1,0 +1,72 @@
+{
+  "policy_name": "VYRA Paralinguistic Inference Eligibility & Abstention Policy",
+  "policy_version": "1.0.0-exp06c",
+  "created_timestamp_utc": "2026-11-28 17:45:00",
+  "derived_protocol": "EXP-06C Speaker-Independent 5-Fold Cross-Validation on RAVDESS (1,440 utterances, 24 actors)",
+  "backbone": "microsoft/wavlm-base-plus",
+  "representation": "Layer 5 Global Concatenation (1536-dim StandardScaler space)",
+  "metric": "Euclidean distance to nearest class centroid (d_min)",
+  "threshold_derivation_audit": {
+    "historical_global_p95": 44.51,
+    "historical_global_p99": 53.97,
+    "leak_free_cv_train_mean_p95": 44.58,
+    "leak_free_cv_train_mean_p99": 53.73,
+    "held_out_generalisation_p95": 46.11,
+    "held_out_generalisation_p99": 55.13,
+    "held_out_acceptance_rate_at_45": "92.92%",
+    "held_out_false_rejection_rate_at_45": "7.08%",
+    "held_out_false_rejection_rate_at_54": "1.39%"
+  },
+  "tiers": [
+    {
+      "tier_id": 1,
+      "status": "IN_DISTRIBUTION",
+      "eligibility": "ELIGIBLE",
+      "distance_range": "[0.0, 45.0]",
+      "confidence_validity": "VALID",
+      "ui_display_behavior": "DISPLAY_FULL_PREDICTION",
+      "description": "Audio representation resides securely within the learned acoustic manifold (<=95th percentile of training data). Predicted class and probability distribution reflect valid paralinguistic affect.",
+      "action": "Render full affective breakdown, primary emotion badge, and probability bars without warnings."
+    },
+    {
+      "tier_id": 2,
+      "status": "BORDERLINE",
+      "eligibility": "CAUTION_BORDERLINE",
+      "distance_range": "(45.0, 54.0]",
+      "confidence_validity": "QUESTIONABLE",
+      "ui_display_behavior": "DISPLAY_WITH_WARNING",
+      "description": "Audio representation lies near the outer manifold boundary (between 95th and 99th percentiles). Captures extreme expressive dynamics (e.g., violent sobbing, shouting) or mild acoustic divergence.",
+      "action": "Display prediction accompanied by an amber advisory banner stating that acoustic variance is elevated and softmax confidence may be over-concentrated."
+    },
+    {
+      "tier_id": 3,
+      "status": "OUT_OF_DISTRIBUTION",
+      "eligibility": "INELIGIBLE_DOMAIN_MISMATCH",
+      "distance_range": "(54.0, +inf)",
+      "confidence_validity": "UNRELIABLE_SOFTMAX_ARTIFACT",
+      "ui_display_behavior": "SUPPRESS_PROBABILITIES",
+      "description": "Severe acoustic domain shift (distance exceeds 99th percentile of training data). Softmax probabilities represent geometric projection into open space rather than paralinguistic certainty.",
+      "action": "Suppress softmax probability distribution from being presented as affective evidence. Display explicit red alert: 'Acoustic Manifold Shift Detected — Prediction Ineligible due to Domain Mismatch'."
+    },
+    {
+      "tier_id": 4,
+      "status": "INVALID_AUDIO",
+      "eligibility": "REJECTED_PRE_INFERENCE",
+      "distance_range": "N/A",
+      "confidence_validity": "INVALID",
+      "ui_display_behavior": "SHOW_INPUT_ERROR",
+      "description": "Audio fails hard physical validation gates prior to feature extraction (duration < 0.50s or > 10.00s, RMS energy < 0.001, corrupt header, or unsupported format).",
+      "action": "Immediately abort pipeline before model forward pass. Return 400 Bad Request with precise diagnostic error and instructions to upload valid speech audio."
+    }
+  ],
+  "validation_gates": {
+    "duration_bounds_seconds": {
+      "min": 0.50,
+      "max": 10.00,
+      "enforcement": "STRICT_HARD_REJECTION_NO_TRUNCATION"
+    },
+    "energy_gate_rms_min": 0.001,
+    "sample_rate_handling": "AUTOMATIC_RESAMPLING_16KHZ",
+    "channel_handling": "STEREO_TO_MONO_AVERAGING"
+  }
+}

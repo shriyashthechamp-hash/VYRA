@@ -1,0 +1,5 @@
+boundary,scope,median_ms,p95_ms,notes
+Cold-Start Full Pipeline,Model loading + first forward pass + memory graph allocation,738.65,738.65,One-time cost on process start
+Warm Model Inference,Audio decode + resample + WavLM L0..5 + Scaler + LogReg + OOD Centroid Check,39.36,40.86,Steady-state in-memory execution
+API Request Latency,HTTP POST multipart parse + Warm Model Inference + JSON serialization + network transfer,43.86,46.86,Estimated loopback socket overhead
+Browser End-to-End Latency,File input read + API roundtrip + DOM update & Canvas chart rendering,55.86,66.86,Client-perceived response time

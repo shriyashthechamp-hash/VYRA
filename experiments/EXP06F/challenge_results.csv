@@ -1,0 +1,13 @@
+sample_id,file_name,category,expected_http,observed_http,expected_tier,observed_tier,model_executed,predicted_class,raw_probability,cosine_distance,peak_linear,rms_linear,crest_factor,safe_gain_db,active_speech_sec,passed
+CHALLENGE_01_SILENCE,01_digital_silence.wav,silence,400,400,INVALID_AUDIO,INVALID_AUDIO,False,SUPPRESSED,SUPPRESSED,N/A,N/A,N/A,N/A,N/A,N/A,True
+CHALLENGE_02_LOW_VOL,02_low_volume_speech.wav,low_volume_speech,400,400,INVALID_AUDIO,INVALID_AUDIO,False,SUPPRESSED,SUPPRESSED,N/A,N/A,N/A,N/A,N/A,N/A,True
+CHALLENGE_03_BG_NOISE,03_background_noise.wav,background_noise,422,422,NO_SPEECH_DETECTED,NO_SPEECH_DETECTED,False,SUPPRESSED,SUPPRESSED,N/A,N/A,N/A,N/A,N/A,N/A,True
+CHALLENGE_04_SYNTH_MUSIC,04_music_synthetic_chord.wav,synthetic_music,422,422,NO_SPEECH_DETECTED,NO_SPEECH_DETECTED,False,SUPPRESSED,SUPPRESSED,N/A,N/A,N/A,N/A,N/A,N/A,True
+CHALLENGE_05_VOCAL_MUSIC,05_vocal_music_harmonic.wav,vocal_music,200,200,OUT_OF_DISTRIBUTION,OUT_OF_DISTRIBUTION,True,SUPPRESSED,SUPPRESSED,0.3915,0.8075,0.22531,3.58,1.4,2.28,True
+CHALLENGE_06_PERCUSSION,06_environmental_percussive.wav,environmental_noise,200,200,OUT_OF_DISTRIBUTION,OUT_OF_DISTRIBUTION,True,SUPPRESSED,SUPPRESSED,0.2096,0.4001,0.02190,18.27,7.5,0.47,True
+CHALLENGE_07_MATH_NARR,07_mathematics_narration_short.wav,didactic_narration,200,200,OUT_OF_DISTRIBUTION,OUT_OF_DISTRIBUTION,True,SUPPRESSED,SUPPRESSED,0.2945,0.4000,0.02349,17.03,7.5,3.19,True
+CHALLENGE_08_LONG_15S,08_long_form_narration_15s.wav,long_duration,400,400,INVALID_AUDIO,INVALID_AUDIO,False,SUPPRESSED,SUPPRESSED,N/A,N/A,N/A,N/A,N/A,N/A,True
+CHALLENGE_09_UNSEEN_VOCAL,09_unseen_speaker_ext_vocal.wav,unseen_vocal,200,200,OUT_OF_DISTRIBUTION,OUT_OF_DISTRIBUTION,True,SUPPRESSED,SUPPRESSED,0.3915,0.8075,0.22531,3.58,1.4,2.28,True
+CHALLENGE_10_TELEPHONY,10_telephony_band_speech.wav,telephony_speech,200,200,UNCERTAIN,UNCERTAIN,True,neutral,0.8371,0.0356,0.0303,0.00323,9.37,18.1,0.65,True
+CHALLENGE_11_NOISY_MIC,11_noisy_microphone_speech.wav,noisy_microphone,200,200,OUT_OF_DISTRIBUTION,OUT_OF_DISTRIBUTION,True,SUPPRESSED,SUPPRESSED,0.0966,0.0411,0.00411,10.00,18.1,0.85,True
+CHALLENGE_12_ACTOR24_IN,12_in_domain_ravdess_actor24_angry.wav,in_domain_speech,200,200,IN_DISTRIBUTION,IN_DISTRIBUTION,True,angry,0.9998,0.0094,0.4691,0.05456,8.60,6.1,2.29,True

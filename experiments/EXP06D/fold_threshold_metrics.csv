@@ -1,0 +1,6 @@
+fold,test_actors,test_count,classification_accuracy,tau_in_train_p95,tau_out_train_p99,tau_in_inner_p95,tau_out_inner_p99,test_mean_dist,test_p95_dist,protoA_acceptance_rate,protoA_uncertainty_rate,protoA_false_rejection_rate,protoB_acceptance_rate,protoB_uncertainty_rate,protoB_false_rejection_rate,prod_acceptance_rate,prod_uncertainty_rate,prod_false_rejection_rate
+1,"[1, 2, 3, 4, 5]",300,0.8433,44.78,54.19,46.95,55.58,37.3,45.43,0.9367,0.0467,0.0167,0.9667,0.02,0.0133,0.9367,0.0467,0.0167
+2,"[6, 7, 8, 9, 10]",300,0.7567,44.48,52.89,46.62,54.55,38.5,46.15,0.8967,0.0767,0.0267,0.9533,0.0267,0.02,0.9133,0.0633,0.0233
+3,"[11, 12, 13, 14, 15]",300,0.77,45.17,53.64,46.65,56.25,35.49,42.29,0.9833,0.0167,0.0,0.9867,0.0133,0.0,0.98,0.02,0.0
+4,"[16, 17, 18, 19, 20]",300,0.7233,44.51,54.85,46.51,56.25,39.34,48.08,0.85,0.1367,0.0133,0.92,0.07,0.01,0.8667,0.1167,0.0167
+5,"[21, 22, 23, 24]",240,0.7667,43.96,53.06,45.61,55.12,35.15,43.68,0.95,0.0333,0.0167,0.9542,0.0417,0.0042,0.9542,0.0333,0.0125

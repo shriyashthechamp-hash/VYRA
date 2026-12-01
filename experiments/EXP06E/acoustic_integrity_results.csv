@@ -1,0 +1,14 @@
+test_case,category,peak,rms,crest_factor,dc_offset,clip_ratio,vad_speech_duration_sec,vad_speech_fraction,spectral_centroid_var,spectral_flatness_mean,zcr_mean,snr_est_db,current_peak_gate_rejected,current_amp_factor,current_post_norm_rms,proposed_status,proposed_rejection_reason,safe_amp_factor,safe_post_rms
+01_digital_silence,silence,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,True,1.0,0.0,INVALID_AUDIO,SILENCE_OR_NEAR_SILENCE,1.0,0.0
+02_near_digital_silence_1e-5,silence,1e-05,6e-06,1.73,0.0,0.0,0.0,0.0,14755.5,0.575,0.4967,0.5,True,1.0,0.0,INVALID_AUDIO,SILENCE_OR_NEAR_SILENCE,1.0,6e-06
+03_ambient_room_noise,noise,0.008,0.002697,2.97,0.0,0.0,0.84,0.282,112695.9,0.0017,0.004,18.05,False,125.0,0.337134,NO_SPEECH_DETECTED,STATIONARY_ROOM_RUMBLE_OR_HUM,1.0,0.002697
+04_stationary_gaussian_noise,noise,0.040048,0.008983,4.46,0.0,0.0,0.0,0.0,15130.4,0.5618,0.4992,0.7,False,25.0,0.22459,NO_SPEECH_DETECTED,STATIONARY_NOISE_OR_HISS,1.0,0.008983
+05_quiet_genuine_speech_neg30dB,speech_quiet,0.001267,0.000126,10.04,0.0,0.0,0.0,0.0,1502475.1,0.5368,0.133,74.74,False,788.96,0.099648,INVALID_AUDIO,SILENCE_OR_NEAR_SILENCE,1.0,0.000126
+06_ultra_quiet_speech_neg45dB,speech_quiet,0.000225,2.2e-05,10.03,0.0,0.0,0.0,0.0,1502474.9,0.6107,0.1335,73.8,False,4451.98,0.099648,INVALID_AUDIO,SILENCE_OR_NEAR_SILENCE,1.0,2.2e-05
+07_normal_speech_neutral,speech_normal,0.04011,0.003997,10.04,0.0,0.0,0.83,0.253,1502475.1,0.1896,0.1329,74.95,False,24.93,0.099648,PASSED,NONE,8.0,0.031975
+08_normal_speech_angry,speech_normal,0.186958,0.014207,13.16,0.0,0.0,1.45,0.394,1670841.6,0.2938,0.2588,136.75,False,5.35,0.075993,PASSED,NONE,5.08,0.072193
+09_severe_clipped_speech,speech_clipped,1.013129,0.414136,2.45,0.0,0.0565,1.35,0.412,879188.3,0.0181,0.0506,35.27,False,1.0,0.414792,INVALID_AUDIO,SEVERE_CLIPPING,1.0,0.414136
+10_synthesized_music_chord,music,0.698941,0.291528,2.4,0.0,0.0,0.0,0.0,550.3,0.0,0.0651,0.62,False,1.43,0.417087,NO_SPEECH_DETECTED,TONAL_OR_SYNTHETIC_SIGNAL,1.0,0.291528
+11_real_independent_vocal_harmonic,vocal_music,0.807507,0.225306,3.58,0.0,0.0,2.28,0.82,21500.8,0.0007,0.051,30.83,False,1.24,0.27902,PASSED,NONE,1.18,0.265064
+12_dc_offset_corrupted_speech,speech_dc_offset,0.04011,0.003997,10.04,0.0,0.0,0.83,0.253,1503317.5,0.1903,0.1334,74.98,False,5.26,0.789299,PASSED,NONE,8.0,0.031975
+13_speech_in_heavy_noise_neg3dB,speech_noisy,0.045786,0.0069,6.64,0.0,0.0,0.03,0.009,137528.6,0.4946,0.4428,4.35,False,21.84,0.150709,NO_SPEECH_DETECTED,STATIONARY_NOISE_OR_HISS,1.0,0.0069

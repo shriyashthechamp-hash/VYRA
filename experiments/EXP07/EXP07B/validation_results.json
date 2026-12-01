@@ -1,0 +1,10 @@
+{
+  "target_dir": "/Users/shriyasdeshmukh/VYRA/datasets/raw/crema_d/AudioWAV",
+  "total_files": 7442,
+  "valid_files": 7442,
+  "failed_files": 0,
+  "pass_rate": 1.0,
+  "all_passed": true,
+  "mean_duration_sec": 2.5429,
+  "failures": []
+}

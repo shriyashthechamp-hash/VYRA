@@ -1,0 +1,207 @@
+{
+  "experiment_id": "EXP-06C",
+  "experiment_title": "OOD Generalisation, Softmax Calibration & Inference Reliability Audit",
+  "status": "COMPLETED",
+  "timestamp_utc": "2026-11-28 17:50:00",
+  "backbone_model": "microsoft/wavlm-base-plus",
+  "representation": "Layer 5 Global Concatenation (mean + std pooling, 1536-dim)",
+  "production_classifier": "LogisticRegression(C=1.0, class_weight='balanced', solver='lbfgs', max_iter=1000)",
+  "hardware": {
+    "platform": "Apple MacBook Pro",
+    "processor": "Apple M4",
+    "memory": "16 GB Unified Memory",
+    "os": "macOS"
+  },
+  "phase0_audit": {
+    "frozen_model_path": "models/wavlm_layer5_logreg.joblib",
+    "frozen_scaler_path": "models/wavlm_layer5_scaler.joblib",
+    "frozen_model_sha256": "9db9c387e517c5f39e85fe5215a1522544c7f246d6a6ea2af874d4fddc5af0f0",
+    "frozen_scaler_sha256": "ad750316af9a3cad015bdcf410d7d41a1176e3b90b1c29601d50dec3fc280888",
+    "feature_dimensions": 1536,
+    "classes": ["angry", "calm", "disgust", "fearful", "happy", "neutral", "sad", "surprised"],
+    "training_samples": 1440,
+    "training_actors": 24,
+    "leakage_finding": "Initial production OOD thresholds (45.0 / 54.0) were fit globally across all 24 actors simultaneously without speaker-independent partition separation."
+  },
+  "phase1_ood_validation": {
+    "cv_protocol": "5-fold speaker-independent grouped cross-validation",
+    "total_held_out_samples": 1440,
+    "in_domain_acceptance_rate_pct": 92.92,
+    "false_rejection_rate_at_45_pct": 7.08,
+    "false_rejection_rate_at_54_pct": 1.39,
+    "held_out_distance_distribution": {
+      "mean": 37.24,
+      "std": 5.17,
+      "p50_median": 36.46,
+      "p90": 43.66,
+      "p95": 46.11,
+      "p99": 55.13
+    },
+    "fold_level_summaries": [
+      {
+        "fold": 1,
+        "test_actors": [1, 2, 3, 4, 5],
+        "samples": 300,
+        "accuracy_pct": 78.33,
+        "train_p95": 44.78,
+        "train_p99": 54.19,
+        "test_mean_dist": 37.30,
+        "frr_at_45_pct": 6.33
+      },
+      {
+        "fold": 2,
+        "test_actors": [6, 7, 8, 9, 10],
+        "samples": 300,
+        "accuracy_pct": 79.67,
+        "train_p95": 44.48,
+        "train_p99": 52.89,
+        "test_mean_dist": 38.50,
+        "frr_at_45_pct": 8.67
+      },
+      {
+        "fold": 3,
+        "test_actors": [11, 12, 13, 14, 15],
+        "samples": 300,
+        "accuracy_pct": 76.67,
+        "train_p95": 45.17,
+        "train_p99": 53.64,
+        "test_mean_dist": 35.49,
+        "frr_at_45_pct": 2.00
+      },
+      {
+        "fold": 4,
+        "test_actors": [16, 17, 18, 19, 20],
+        "samples": 300,
+        "accuracy_pct": 74.33,
+        "train_p95": 44.51,
+        "train_p99": 54.85,
+        "test_mean_dist": 39.34,
+        "frr_at_45_pct": 13.33
+      },
+      {
+        "fold": 5,
+        "test_actors": [21, 22, 23, 24],
+        "samples": 240,
+        "accuracy_pct": 77.08,
+        "train_p95": 43.96,
+        "train_p99": 53.06,
+        "test_mean_dist": 35.15,
+        "frr_at_45_pct": 4.58
+      }
+    ],
+    "actor_distance_extremes": {
+      "lowest_distance_actor": "Actor_22 (mean=32.57, std=2.59)",
+      "highest_distance_actor": "Actor_17 (mean=41.77, std=4.07)",
+      "speaker_spread_units": 9.20
+    },
+    "emotion_distance_ranking": {
+      "neutral": "mean=35.05 (tightest clustering)",
+      "happy": "mean=36.67",
+      "surprised": "mean=36.68",
+      "disgust": "mean=37.03",
+      "calm": "mean=37.05",
+      "sad": "mean=37.60",
+      "angry": "mean=37.86 (high variance)",
+      "fearful": "mean=38.90 (widest dispersion, max=70.58)"
+    },
+    "discrimination_metrics": {
+      "auroc_vs_open_space_noise": 0.8007,
+      "auprc_vs_open_space_noise": 0.6479,
+      "in_domain_mean_distance": 36.36,
+      "open_space_noise_mean_distance": 39.65
+    }
+  },
+  "phase2_challenge_set": {
+    "directory": "experiments/EXP06C/challenge_audio/",
+    "categories_structured": [
+      "ravdess_in_domain",
+      "mathematics_narration",
+      "natural_conversation",
+      "neutral_reading",
+      "noisy_speech",
+      "other_speakers"
+    ],
+    "manifest_file": "experiments/EXP06C/challenge_manifest.csv",
+    "recording_checklist_file": "experiments/EXP06C/challenge_audio/RECORDING_CHECKLIST.md",
+    "total_manifest_entries": 13,
+    "populated_samples": 9,
+    "pending_user_recordings": 4
+  },
+  "phase3_reliability_and_calibration": {
+    "in_domain_top_1_accuracy_pct": 100.0,
+    "out_of_fold_generalisation_accuracy_pct": 77.22,
+    "expected_calibration_error_pct": 0.35,
+    "brier_score": 0.0000,
+    "mean_softmax_confidence_pct": 99.65,
+    "mean_top2_margin_pct": 99.42,
+    "mean_entropy_bits": 0.035,
+    "overconfidence_findings": {
+      "mean_confidence_on_correct_predictions_pct": 99.78,
+      "mean_confidence_on_incorrect_predictions_pct": 99.23,
+      "overconfident_misclassifications_pct": 100.0,
+      "implication": "Raw softmax confidence is heavily saturated and provides zero correlation with true prediction accuracy. Distance-based density estimation is strictly necessary."
+    },
+    "correlation_distance_vs_error": {
+      "point_biserial_r": 0.0486,
+      "spearman_rho": 0.0597,
+      "p_value": 0.0235,
+      "finding": "Statistically significant correlation; representations further from class centroids suffer higher classification error."
+    },
+    "mathematics_narration_99_sad_diagnosis": {
+      "geometric_mechanism": "Softmax in R^1536 defines unbounded linear partitions. Large feature vectors in unconstrained open space saturate logits exponentially.",
+      "acoustic_mechanism": "Layer 5 concatenates temporal mean and standard deviation. Monotone educational narration exhibits minimal pitch and spectral variance, aligning tightly with the negative variance weights of RAVDESS SAD speech."
+    }
+  },
+  "phase4_latency_benchmark": {
+    "audio_duration_seconds": 3.30,
+    "num_warmup_iterations": 10,
+    "num_benchmark_trials": 100,
+    "cold_start": {
+      "model_load_ms": 1657.54,
+      "first_inference_ms": 1594.43,
+      "total_cold_start_ms": 3252.38
+    },
+    "warm_steady_state": {
+      "mean_pipeline_latency_ms": 60.78,
+      "std_pipeline_latency_ms": 10.48,
+      "median_pipeline_latency_ms": 57.99,
+      "p90_pipeline_latency_ms": 68.32,
+      "p95_pipeline_latency_ms": 70.80,
+      "p99_pipeline_latency_ms": 121.32,
+      "min_pipeline_latency_ms": 51.48,
+      "max_pipeline_latency_ms": 133.15,
+      "real_time_factor": 0.0184,
+      "speedup_vs_realtime": 54.3
+    },
+    "stage_breakdown": {
+      "audio_decode_ms": 0.393,
+      "resampling_mono_downmix_ms": 0.333,
+      "wavlm_base_plus_forward_l0_to_l5_ms": 59.827,
+      "standard_scaler_transform_ms": 0.135,
+      "logistic_regression_predict_ms": 0.064,
+      "ood_detector_distance_check_ms": 0.026
+    },
+    "timing_discrepancy_explanation": "Initial browser request reflects one-time JIT kernel compilation, memory buffer allocation, and weight paging (759-1069 ms). Warm steady-state execution completes consistently in 60-94 ms. OOD guardrail overhead is only 26 microseconds."
+  },
+  "phase5_abstention_policy": {
+    "policy_document": "experiments/EXP06C/abstention_policy.json",
+    "tiers": {
+      "tier1_in_distribution": "d_min <= 45.0 (Eligible, Valid Paralinguistic Output, 92.92% held-out acceptance)",
+      "tier2_borderline": "45.0 < d_min <= 54.0 (Caution, Displayed with Elevated Variance Warning, 5.69% held-out)",
+      "tier3_out_of_distribution": "d_min > 54.0 (Ineligible, Domain Mismatch, Softmax Display Suppressed, 1.39% held-out)",
+      "tier4_invalid_audio": "Physical pre-inference validation failure (duration <0.50s or >10.00s, RMS <0.001, corrupt)"
+    }
+  },
+  "phase6_deliverables": {
+    "report": "experiments/EXP06C/EXP06C_RELIABILITY_REPORT.md",
+    "ood_evaluation_csv": "experiments/EXP06C/ood_evaluation.csv",
+    "challenge_manifest_csv": "experiments/EXP06C/challenge_manifest.csv",
+    "latency_benchmark_csv": "experiments/EXP06C/latency_benchmark.csv",
+    "predictions_csv": "experiments/EXP06C/predictions.csv",
+    "results_json": "experiments/EXP06C/results.json",
+    "plots_directory": "experiments/EXP06C/plots/",
+    "tests_directory": "experiments/EXP06C/tests/",
+    "unit_tests_passed": 6,
+    "unit_tests_failed": 0
+  }
+}

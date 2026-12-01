@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-base: #0D0A08;
+    --bg-surface: #180E0B;
+    --border-grid: #2E1C16;
+  }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #0D0A08;
+    color: #F3E5D0;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+/* Swiss Grid Structural Rules */
+.swiss-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(90, 58, 46, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(90, 58, 46, 0.12) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Custom Swiss Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #16120F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #442B22;
+  border-radius: 0px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C8633F;
+}
+
+/* Monospace number alignments */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,34 @@
+{
+  "model_name": "VYRA Acoustic Affect Classifier \u2014 Production Engine",
+  "representation": "WavLM Base Plus (Layer 5 Global Concatenation)",
+  "backbone": "microsoft/wavlm-base-plus",
+  "layer_index": 5,
+  "pooling": "temporal_mean_std_concatenation",
+  "feature_dim": 1536,
+  "classifier_type": "LogisticRegression",
+  "hyperparameters": {
+    "C": 1.0,
+    "class_weight": "balanced",
+    "solver": "lbfgs",
+    "max_iter": 1000,
+    "random_state": 42
+  },
+  "target_sample_rate": 16000,
+  "classes": [
+    "angry",
+    "calm",
+    "disgust",
+    "fearful",
+    "happy",
+    "neutral",
+    "sad",
+    "surprised"
+  ],
+  "training_dataset": "RAVDESS Speech (1,440 utterances, 24 actors)",
+  "fit_duration_sec": 0.087,
+  "model_sha256": "9db9c387e517c5f39e85fe5215a1522544c7f246d6a6ea2af874d4fddc5af0f0",
+  "scaler_sha256": "ad750316af9a3cad015bdcf410d7d41a1176e3b90b1c29601d50dec3fc280888",
+  "exported_timestamp_utc": "2026-11-28 07:36:56",
+  "benchmark_uar": "76.89%",
+  "benchmark_accuracy": "77.22%"
+}

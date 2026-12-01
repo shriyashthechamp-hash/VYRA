@@ -1,0 +1,9 @@
+Metric,Value
+Out-of-Fold In-Domain Acceptance Rate (<=45.0),92.92%
+False Rejection Rate at 45.0 (>45.0),7.08%
+False Rejection Rate at 54.0 (>54.0),1.39%
+Held-Out Mean Distance,37.24 ± 5.17
+Held-Out 95th Percentile Distance,46.11
+Held-Out 99th Percentile Distance,55.13
+AUROC (vs Open-Space Noise),0.8007
+AUPRC (vs Open-Space Noise),0.6479

@@ -1,0 +1,86 @@
+{
+  "model_name": "wavlm_logreg_exp03",
+  "description": "Production affective state classifier using frozen WavLM Base Plus embeddings",
+  "export_timestamp_utc": "2026-11-23 14:41:45",
+  "base_ssl_model": "microsoft/wavlm-base-plus",
+  "base_ssl_parameters": 94700000,
+  "target_sample_rate_hz": 16000,
+  "embedding_pooling": "concat_mean_std",
+  "embedding_dimension": 1536,
+  "classifier_type": "sklearn.linear_model.LogisticRegression",
+  "hyperparameters": {
+    "C": 1.0,
+    "class_weight": "balanced",
+    "random_state": 42,
+    "max_iter": 1000,
+    "solver": "lbfgs"
+  },
+  "scaler_type": "sklearn.preprocessing.StandardScaler",
+  "target_classes": [
+    "angry",
+    "calm",
+    "disgust",
+    "fearful",
+    "happy",
+    "neutral",
+    "sad",
+    "surprised"
+  ],
+  "training_dataset": "RAVDESS Speech (Audio_Speech_Actors_01-24)",
+  "training_samples_count": 1440,
+  "validation_benchmark_exp03": {
+    "cv_scheme": "5-fold speaker-independent",
+    "mean_accuracy": 0.656,
+    "std_accuracy": 0.0301,
+    "mean_macro_f1": 0.648,
+    "mean_uar": 0.6574,
+    "handcrafted_baseline_uar": 0.4698,
+    "net_uar_gain": "+18.76 percentage points"
+  },
+  "artifacts": {
+    "classifier_joblib": {
+      "filename": "wavlm_logreg_exp03.joblib",
+      "sha256": "f699c4ebb0199f03976b36b5834da6a938af58bb5186568fb77f4f1e7dc66a57"
+    },
+    "scaler_joblib": {
+      "filename": "wavlm_scaler_exp03.joblib",
+      "sha256": "535521eca480d8fda040de419d3e471202cc73ec36d6fcdd605103d181e99cba"
+    },
+    "label_mapping_json": {
+      "filename": "label_mapping.json",
+      "sha256": "091cfa9f98dba13a2413b334174da797e2421a56b4848e5836b738257a4282e0"
+    }
+  },
+  "cv_fold_artifacts": {
+    "fold_1": {
+      "model_sha256": "13e3eeaa0d184db1a519acc22ae055a46d74706a0564d54d4909b21062ad0534",
+      "scaler_sha256": "58d8bb25eef3e38a36bda954da5d4e7d09b666df1dee37e0aae790fccb0b47a6",
+      "train_samples": 1140,
+      "held_out_samples": 300
+    },
+    "fold_2": {
+      "model_sha256": "ff89b5a6484b505246f48a9b73ada7c3465545f84ff2b052040d80cebc3350af",
+      "scaler_sha256": "acb5d1e33a59dc080dc52a55e9d39d0e9cd58545cfee851367157973cd2a07e4",
+      "train_samples": 1140,
+      "held_out_samples": 300
+    },
+    "fold_3": {
+      "model_sha256": "daa9dd0c3edda684b06f39ccc720bd6d41137f906ebb984b315f311e6d5428ce",
+      "scaler_sha256": "d79fe51510f1409566b326fb4ec23e10a0ff879c333245881518d865864a51f3",
+      "train_samples": 1140,
+      "held_out_samples": 300
+    },
+    "fold_4": {
+      "model_sha256": "b06149034502bed4400a2af0245e956ddcc86c7412fe03d328946cdab0c9b03d",
+      "scaler_sha256": "3293c5e63c2d9fe96ca259d4ed9ca047b56fff0270a18dafcd23dff427372efe",
+      "train_samples": 1140,
+      "held_out_samples": 300
+    },
+    "fold_5": {
+      "model_sha256": "79e7e4addac1b8412325224950e14ef921ada7935e93ceb340ac3a026f87dcd0",
+      "scaler_sha256": "2c71b5b0638ed57bd65625c5c017d9e3f5760b00b91e87209e00307a0789b383",
+      "train_samples": 1200,
+      "held_out_samples": 240
+    }
+  }
+}
